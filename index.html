@@ -53,6 +53,7 @@ canvas#c{touch-action:none}
 #game.wide #map{top:76px;width:90px;height:106px}
 #game.wide #menu>div{max-width:80%}
 #game.wide #ph{width:340px;height:92%}
+#game.cine::before{content:"";position:absolute;inset:0;pointer-events:none;border-top:7vh solid #000;border-bottom:7vh solid #000}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,7 +71,7 @@ canvas#c{touch-action:none}
 <button id="buy" class="sign" hidden></button>
 <div id="ph" hidden></div>
 <button id="boat" class="sign" hidden></button><button id="match" class="sign" hidden>Play a penalty shootout</button><button id="enter" class="sign" hidden></button><button id="act" class="sign" hidden></button>
-<div id="extra"><button id="turn">Landscape</button><button id="phone">Phone</button><button id="open">Menu</button><button id="view">Inside view</button><button id="fm">Radio: off</button><button id="swap">Change car</button><button id="horn">Horn</button><button id="mute">Sound on</button></div>
+<div id="extra"><button id="turn">Landscape</button><button id="phone">Phone</button><button id="open">Menu</button><button id="view">Inside view</button><button id="fm">Radio: off</button><button id="cine">Cinema</button><button id="swap">Change car</button><button id="horn">Horn</button><button id="mute">Sound on</button></div>
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left">◀</button><button data-k="r" aria-label="Steer right">▶</button><button data-k="h" aria-label="Handbrake" style="font-size:14px">Drift</button></div>
 <div class="pad" style="right:12px"><button data-k="d" aria-label="Brake or reverse">▼</button><button data-k="u" aria-label="Accelerate">▲</button></div>
 </div>
@@ -105,7 +106,7 @@ for(const ev of["keydown","keyup"])addEventListener(ev,e=>{const k=map[e.key.len
 document.querySelectorAll(".pad button").forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[k]=true};b.onpointerup=b.onpointercancel=()=>keys[k]=false;b.oncontextmenu=e=>e.preventDefault()});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 let ac,engine,vol,muted=false,crashAt=0;
-function wake(){if(muted)return;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();engine=ac.createOscillator();engine.type="square";const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=420;vol=ac.createGain();vol.gain.value=.02;engine.connect(f).connect(vol).connect(ac.destination);engine.start()}ac.resume()}
+function wake(){if(muted)return;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();engine=ac.createOscillator();engine.type="square";const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;vol=ac.createGain();vol.gain.value=.02;engine.connect(f).connect(vol).connect(ac.destination);engine.start()}ac.resume()}
 function tone(freq,dur,type="square",delay=0,level=.12){if(!ac||muted)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;v.gain.setValueAtTime(level,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur)}
 const chime=()=>[523,659,784].forEach((f,i)=>tone(f,.3,"square",i*.12,.1));
 let sounding=false;
@@ -445,7 +446,41 @@ function sail(dt){car.st+=(((keys.r?1:0)-(keys.l?1:0))-car.st)*Math.min(1,dt*3);
 function harbour(){dock=room||flight?null:ports.find(p=>Math.hypot((boat?p.sx:p.x)-car.x,(boat?p.sy:p.y)-car.y)<(boat?260:150))||null;
  $("boat").hidden=!dock||paused;if(dock)$("boat").textContent=boat?"Leave boat at "+dock.name:"Board a boat";
  boatM.visible=boat;if(boat){body.visible=false;cockpit.visible=false;for(const id of["buy","fly","enter","match","act"])$(id).hidden=true}else if(!flight&&!(view&&!room))body.visible=true}
+let mix=null,stepIn=0;
+function buildMix(){const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ const loop=(type,freq)=>{const src=ac.createBufferSource(),flt=ac.createBiquadFilter(),gn=ac.createGain();src.buffer=buf;src.loop=true;flt.type=type;flt.frequency.value=freq;gn.gain.value=0;src.connect(flt).connect(gn).connect(ac.destination);src.start();return gn};
+ const hum=(type)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type=type;gn.gain.value=0;o.connect(gn).connect(ac.destination);o.start();return{o,gn}};
+ mix={buf,sea:loop("lowpass",700),over:hum("sawtooth"),other:hum("sawtooth")}}
+function footstep(level){const src=ac.createBufferSource(),flt=ac.createBiquadFilter(),gn=ac.createGain(),t=ac.currentTime;src.buffer=mix.buf;flt.type="bandpass";flt.frequency.value=900+Math.random()*500;gn.gain.setValueAtTime(level,t);gn.gain.exponentialRampToValueAtTime(.001,t+.09);src.connect(flt).connect(gn).connect(ac.destination);src.start(t,Math.random());src.stop(t+.1)}
+function coastDist(){let best=1e9;for(const poly of[coast,borneo])for(let i=0;i<poly.length;i++)best=Math.min(best,segDist(car,[poly[i],poly[(i+1)%poly.length]]));return best}
+function soundscape(dt){if(!ac||muted)return;if(!mix)buildMix();const on=paused?0:1,v=Math.abs(car.v),rev=boat?50+v*.1:flight?160:80+v*.6+(keys.u?25:0);
+ engine.frequency.value=rev;vol.gain.value=on*(room?0:keys.u?.12:.08);mix.over.o.frequency.value=rev*2.01;mix.over.gn.gain.value=vol.gain.value*.35;
+ const near3=room||flight||boat?1e9:Math.min(1e9,...traffic.filter(t=>t.x!==undefined).map(t=>Math.hypot(t.x-car.x,t.y-car.y)));
+ mix.other.o.frequency.value=120+Math.max(0,200-near3)*.3;mix.other.gn.gain.value=on*Math.max(0,1-near3/260)*.06;
+ const shore=room||flight?0:boat?1:Math.max(0,1-coastDist()/700);
+ mix.sea.gain.value=on*shore*(.16+.1*Math.sin(performance.now()/900));
+ if(on&&(stepIn-=dt)<0){stepIn=.28;if(room){if(keys.u||keys.d)footstep(.25)}else if(!flight&&!boat){const d=Math.min(1e9,...walkers.filter(p=>p.moving&&p.x!==undefined).map(p=>Math.hypot(p.x-car.x,p.y-car.y)));if(d<280)footstep(.35*(1-d/280))}}}
+addEventListener("pointerup",wake);addEventListener("click",wake);
+ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.2;
+Object.assign(sun.shadow.camera,{left:-350,right:350,top:350,bottom:-350});cloud.visible=false;
+const puffTex=(stops,blobs)=>{const cv=document.createElement("canvas");cv.width=256;cv.height=128;const x=cv.getContext("2d");for(const[cx,cy,r]of blobs){const q=x.createRadialGradient(cx,cy,0,cx,cy,r);stops.forEach(a=>q.addColorStop(...a));x.fillStyle=q;x.fillRect(0,0,256,128)}return new THREE.CanvasTexture(cv)};
+const orb=(tex,size)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,fog:false,depthWrite:false,transparent:true}));m.scale.set(size*2,size,1);scene.add(m);return m};
+const sunDisc=orb(puffTex([[0,"#fff"],[.18,"#fff6c8"],[.3,"#ffc45caa"],[1,"#ff8a3000"]],[[128,64,64]]),520),moon=orb(puffTex([[0,"#fff"],[.5,"#dfe8ff"],[.6,"#9db4ff33"],[1,"#9db4ff00"]],[[128,64,40]]),340);
+const clouds=Array.from({length:28},(_,i)=>{const m=orb(puffTex([[0,"#ffffffdd"],[.6,"#ffffff66"],[1,"#ffffff00"]],Array.from({length:14},()=>[50+Math.random()*156,48+Math.random()*34,22+Math.random()*26])),260+Math.random()*240);return{m,x:Math.random()*6000,z:Math.random()*6000,h:420+Math.random()*260}});
+const starPos=new Float32Array(900);for(let i=0;i<300;i++){const u=Math.random()*6.28,h=.08+Math.random()*.9,r=Math.sqrt(1-h*h);starPos.set([Math.cos(u)*r*3000,h*3000,Math.sin(u)*r*3000],i*3)}
+const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:"#fff",size:2,sizeAttenuation:false,fog:false}));stars.frustumCulled=false;scene.add(stars);
+const lightDir={Sunset:[-.9,.3,.35,"#ff9a4a","#ffd2b0"],Sunny:[-.45,.8,.35,"#fff1d6","#ffffff"],Rain:[-.3,.9,.2,"#b8c4d4","#8d97a5"],Night:[.55,.55,-.6,"#8fa8ff","#3a4468"]},dir3=[-.9,.3,.35];
+let cine=false,drift=0;
+$("cine").onclick=()=>{cine=!cine;$("game").classList.toggle("cine",cine);$("cine").textContent=cine?"Exit cinema":"Cinema"};
+function heavens(){const[x,y,z,lc,cc]=lightDir[sky1];[x,y,z].forEach((v,i)=>dir3[i]+=(v-dir3[i])*.02);const[a,b,c11]=dir3;
+ sun.color.lerp(new THREE.Color(lc),.03);sun.position.set(car.x+a*700,b*700,car.y+c11*700);sun.target.position.set(car.x,0,car.y);
+ const place=(o,h)=>o.position.set(cam.position.x+a*2800,h*2800,cam.position.z+c11*2800);
+ sunDisc.visible=!room&&(sky1=="Sunset"||sky1=="Sunny");moon.visible=!room&&sky1=="Night";place(sunDisc,b*.7);place(moon,b*.6);
+ stars.visible=!room&&sky1=="Night";stars.position.set(cam.position.x,0,cam.position.z);
+ drift+=.25;for(const k of clouds){const wx=k.x+drift+Math.round((car.x-k.x-drift)/6000)*6000,wz=k.z+Math.round((car.y-k.z)/6000)*6000;k.m.position.set(wx,k.h,wz);k.m.visible=!room;k.m.material.color.lerp(new THREE.Color(cc),.03)}
+ if(cine&&!room&&!flight&&!paused){const q=car.a+Math.PI+Math.sin(performance.now()/6000)*2.2,h=car.h;cockpit.visible=false;body.visible=!boat;cam.near=5;cam.fov=48;cam.updateProjectionMatrix();cam.position.set(car.x+Math.cos(q)*130,30+h,car.y+Math.sin(q)*130);cam.lookAt(car.x,14+h,car.y);arrow.position.set(0,-500,0)}}
 function world(){
+ soundscape(.016);
  harbour();
  if(!paused)festival(.016);
  talk();passenger();
@@ -552,14 +587,14 @@ function draw(){
  if(rain.visible){for(let i=1;i<3600;i+=3){drops[i]-=7;if(drops[i]<0)drops[i]=200}rainGeo.attributes.position.needsUpdate=true;rain.position.set(car.x,0,car.y)}const e=intro*intro,v=Math.abs(car.v)/420,q=camA+e*2.5,back=95+v*20+e*500;
  cam.position.set(car.x-Math.cos(q)*back,48+e*420+alt+car.h,car.y-Math.sin(q)*back);
  cam.fov=62+v*16;cam.updateProjectionMatrix();
- sun.position.set(car.x-500,320,car.y+200);sun.target.position.set(car.x,0,car.y);
+ 
  cam.lookAt(car.x+Math.cos(camA)*60,8+alt+car.h,car.y+Math.sin(camA)*60);
  const aim=flight?flight.to:goal,to=Math.atan2(aim.y-car.y,aim.x-car.x);
  arrow.position.set(car.x+Math.cos(to)*14,40+alt+car.h,car.y+Math.sin(to)*14);arrow.rotation.y=-to;
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();
+ world();heavens();
  ren.render(scene,cam);
  mm.setTransform(1,0,0,1,0,0);mm.clearRect(0,0,220,260);if(flight)mm.scale(.005,.005);else if(east(car)){mm.scale(.0102,.0102);mm.translate(-21560,0)}else{mm.scale(.0219,.0195);mm.translate(169,0)};
  mm.fillStyle=green;mm.fill(land);mm.strokeStyle="#fff";mm.lineWidth=68;mm.stroke(land);roads.forEach(r=>line(mm,r,85,"#333"));
