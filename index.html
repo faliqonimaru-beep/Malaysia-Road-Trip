@@ -314,7 +314,7 @@ const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
 function phone(app="home"){const back="<br>"+B("home","Apps");let h="";
  if(app=="home")h="<h3>My phone</h3>"+["bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
  if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet RM ${money}<br>Savings RM ${savings}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
- if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+back;
+ if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek"))+back;
  if(app=="wx")h="<h3>Weather</h3>"+["Auto","Sunset","Sunny","Rain","Night"].map(n=>B("wx:"+n,n)).join("")+back;
  if(app=="radio")h=`<h3>Radio</h3><p>${radio?"Playing station "+radio:"Off"}</p>`+[1,2,3].map(n=>B("fm:"+n,"Station "+n)).join("")+B("fm:0","Off")+back;
  if(app=="msg")h=`<h3>Messages</h3><p><b>Boss:</b> Please drive to ${goal.n}. RM 500 on arrival.</p><p><b>Neighbour:</b> ${home?"Your house in "+home+" is safe.":"Houses are RM 1,000. Come see!"}</p><p><b>Workshop:</b> ${damage?"Your car has "+damage+"% damage.":"Your car looks fine."}</p>`+back;
@@ -323,10 +323,11 @@ function closePhone(){$("ph").hidden=true;paused=false}
 $("phone").onclick=()=>{wake();phone()};
 $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act.split(":");
  if(k=="close")return closePhone();
+ if(k=="ans")return answer(+v);if(k=="next"){qn++;answered=false;return lesson()}
  if(k=="kick")return kick(+v);
  if(k=="dep"&&money>=100){money-=100;savings+=100}if(k=="wd"&&savings>=100){savings-=100;money+=100}
  if(k=="dep"||k=="wd"){track(k=="dep"?"To savings":"From savings");bankSave();return phone("bank")}
- if(k=="go"){goal=C[v];closePhone();return say("GPS set to "+v+".")}
+ if(k=="go"){goal=C[v]||molek;closePhone();return say("GPS set to "+v+".")}
  if(k=="wx"){weather(v);return closePhone()}
  if(k=="fm"){radio=+v;return phone("radio")}
  if(k=="sos"){closePhone();if(room||flight||boat||scene1)return say("999: help is already busy or you are indoors.");const r=roads.reduce((a,b)=>segDist(car,a)<segDist(car,b)?a:b);startAccident(car.x,car.y,r,1,true);return say("999: police and ambulance are on the way.")}
@@ -349,6 +350,7 @@ function enterRoom(type){room={type,x:0,z:55,a:-Math.PI/2};car.v=0;car.slip=0;sa
 $("enter").onclick=()=>{if(room){room=null;return}if(doorHere)enterRoom(doorHere)};
 $("act").onclick=()=>{const t=room.type;
  if(t=="Bank")return phone("bank");
+ if(t=="School"){if(answered){qn++;answered=false}return lesson()}
  if(t=="Mamak"){if(money<5)return say("Not enough money.");money-=5;boost=30;track("Mamak");chime();say("Sedap! Your car accelerates faster for 30 seconds.")}
  if(t=="Workshop"){if(!damage)return say("Nothing to repair.");if(money<80)return say("Not enough money.");money-=80;damage=0;track("Repair");chime();say("Your car is as good as new.")}
  if(t=="Home"){weather("Sunny");chime();say("Good morning! You slept well.")}};
@@ -371,7 +373,7 @@ function bubbleTex(t){if(texts[t])return texts[t];const cv=document.createElemen
 const bubbles=[0,1,2].map(()=>{const b=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex("Hello!"),depthTest:false}));b.visible=false;scene.add(b);return b});
 function talk(){const d=p=>Math.hypot(p.x-car.x,p.y-car.y),list=room||flight?[]:walkers.filter(p=>p.line&&d(p)<320).sort((a,b)=>d(a)-d(b));
  bubbles.forEach((b,i)=>{const p=list[i];b.visible=!!p;if(p){b.material.map=bubbleTex(p.line);b.position.set(p.x,40+i*3,p.y);b.scale.set(48,20,1)}});
- if(room){const r=rooms[room.type],b=bubbles[0];if(room.type=="Bank"||room.type=="Mamak"){b.visible=true;b.material.map=bubbleTex(room.type=="Bank"?"Welcome! How can I help?":"Boss, mau minum apa?");b.position.set(RX,41,r.z+r.at[1]-8);b.scale.set(40,17,1)}}}
+ if(room){const r=rooms[room.type],b=bubbles[0];if(room.type=="School"){b.visible=true;b.material.map=bubbleTex("Good morning, class!");b.position.set(RX,41,r.z+r.at[1]-8);b.scale.set(40,17,1)}if(room.type=="Bank"||room.type=="Mamak"){b.visible=true;b.material.map=bubbleTex(room.type=="Bank"?"Welcome! How can I help?":"Boss, mau minum apa?");b.position.set(RX,41,r.z+r.at[1]-8);b.scale.set(40,17,1)}}}
 // passenger cabin
 const air2=new THREE.Group();me.add(air2);air2.visible=false;
 const cab=(w,h,d,c6,x,y,z)=>add(box(w,h,d),new THREE.MeshBasicMaterial({color:c6}),x,y,z,air2);
@@ -479,6 +481,30 @@ function heavens(){const[x,y,z,lc,cc]=lightDir[sky1];[x,y,z].forEach((v,i)=>dir3
  stars.visible=!room&&sky1=="Night";stars.position.set(cam.position.x,0,cam.position.z);
  drift+=.25;for(const k of clouds){const wx=k.x+drift+Math.round((car.x-k.x-drift)/6000)*6000,wz=k.z+Math.round((car.y-k.z)/6000)*6000;k.m.position.set(wx,k.h,wz);k.m.visible=!room;k.m.material.color.lerp(new THREE.Color(cc),.03)}
  if(cine&&!room&&!flight&&!paused){const q=car.a+Math.PI+Math.sin(performance.now()/6000)*2.2,h=car.h;cockpit.visible=false;body.visible=!boat;cam.near=5;cam.fov=48;cam.updateProjectionMatrix();cam.position.set(car.x+Math.cos(q)*130,30+h,car.y+Math.sin(q)*130);cam.lookAt(car.x,14+h,car.y);arrow.position.set(0,-500,0)}}
+const sign=(text,x,y,z,bg)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:label(text,bg,"#fff")}));m.scale.set(130,24,1);m.position.set(x,y,z);scene.add(m)};
+function kid(x,z){add(box(4,8,6),lit("#fff"),x,8,z);add(box(4,5,6),lit("#1d4f91"),x,2.5,z);add(new THREE.SphereGeometry(3,8,6),lit("#c68642"),x,15,z)}
+// Taman Molek, Johor Bahru
+const mc=P(103.79,1.55),mp=spot(mc,0,120)||mc,molek={n:"Taman Molek",f:"Supper time at the shophouses",x:mp.x,y:mp.y+100};
+for(const row of[-70,0,70])for(let i=0;i<6;i++){const x=mp.x-105+i*42,z=mp.y+row,shop=row==70;add(box(40,shop?36:26,32),lit(["#f1e0b0","#e8b4a0","#b8d8c8","#c9d4ee"][i%4]),x,shop?18:13,z);add(box(42,4,36),lit("#a4452f"),x,shop?38:28,z);add(box(8,14,1),lit("#432"),x-8,7,z+16.5);add(box(12,9,1),glow("#ffd27a"),x+9,16,z+16.5);if(shop)add(box(36,6,8),lit(i%2?"#c8102e":"#1d70b8"),x,20,z+20)}
+for(const row of[-70,0,70])for(const o of[-80,0,80])solids.push({x:mp.x+o,y:mp.y+row,r:34,info:"Taman Molek"});
+sign("Taman Molek",mp.x,80,mp.y+95,"#00684a");
+// one school in every state, plus Kuala Lumpur
+const schools=[];
+for(const[state,town,at]of[["Perlis","Kangar"],["Kedah","Alor Setar"],["Penang","Penang"],["Perak","Ipoh"],["Selangor","Shah Alam",P(101.52,3.07)],["Kuala Lumpur","Kuala Lumpur"],["Negeri Sembilan","Seremban"],["Melaka","Melaka"],["Johor","Johor Bahru"],["Pahang","Kuantan"],["Terengganu","Kuala Terengganu"],["Kelantan","Kota Bharu"],["Sabah","Kota Kinabalu"],["Sarawak","Kuching"]]){
+ const c12=at||C[town],p=spot(c12,at?0:110,55)||{x:c12.x+120,y:c12.y+120},name="SK "+town;schools.push({...p,name,state});doors.push({x:p.x,y:p.y+40,type:"School",name});solids.push({x:p.x,y:p.y,r:44,info:name+", "+state});
+ for(let i=0;i<3;i++){add(box(96,13,30),lit("#f4e9c8"),p.x,7+i*15,p.y);add(box(100,2,36),lit("#c8102e"),p.x,14.5+i*15,p.y);for(let x=-40;x<=40;x+=20)add(box(10,7,1),lit("#35506b"),p.x+x,8+i*15,p.y+15.5)}
+ add(box(80,1,50),lit("#4f9a3a"),p.x,1,p.y+50);add(cyl(1,1,70,6),lit("#ddd"),p.x+52,35,p.y+30);add(box(20,12,1),glow("#c8102e"),p.x+63,64,p.y+30);add(box(9,6,1.4),glow("#10287a"),p.x+57.5,67,p.y+30);
+ for(let i=0;i<4;i++)kid(p.x-30+i*18,p.y+48+(i%2)*14);sign(name,p.x,66,p.y,"#1d4f91")}
+// classroom
+{const z0=2400,pt=(w,h,d,c13,x,y,z)=>add(box(w,h,d),glow(c13),RX+x,y,z0+z);
+ pt(160,1,160,"#b89a70",0,0,0);pt(160,1,160,"#eee",0,50,0);for(const x of[-80,80])pt(1,50,160,"#e8e0c8",x,25,0);for(const z of[-80,80])pt(160,50,1,"#d8d0b8",0,25,z);pt(80,26,1,"#1f4d3a",0,26,-78);pt(20,34,1,"#4a3020",0,17,78);
+ for(const x of[-48,-16,16,48])for(const z of[0,32]){pt(18,2,12,"#a9743f",x,11,z);pt(2,11,2,"#555",x,5.5,z);pt(10,2,10,"#1d4f91",x,7,z+13)}
+ pt(30,12,12,"#7a4a2a",0,6,-52);pt(8,16,6,"#6a4c93",0,18,-64);pt(6,6,6,"#c68642",0,29,-64);
+ rooms.School={z:z0,at:[0,-52],text:"Answer the teacher"}}
+const quiz=[["What is the capital of Malaysia?",["Kuala Lumpur","Ipoh","Kuching"],0],["Which is Malaysia's highest mountain?",["Mount Tahan","Mount Kinabalu","Mount Ledang"],1],["What is the national flower?",["Orchid","Jasmine","Hibiscus"],2],["In which year did Malaya gain independence?",["1957","1963","1945"],0],["Which is the largest state?",["Pahang","Sarawak","Sabah"],1],["When is Malaysia Day?",["31 August","1 May","16 September"],2],["Which is the smallest state?",["Perlis","Melaka","Penang"],0]];
+let qn=0,answered=false;
+function lesson(result){const[q,a]=quiz[qn%quiz.length];$("ph").innerHTML=`<h3>Class quiz</h3><p>${q}</p>`+(result?`<p><b>${result}</b></p>`+B("next","Next question"):a.map((t,i)=>B("ans:"+i,t)).join(""))+"<br>"+B("close","Leave class");$("ph").hidden=false;paused=true;for(const k in keys)keys[k]=false}
+function answer(i){if(answered)return;answered=true;const[,a,right]=quiz[qn%quiz.length];if(i==right){money+=50;track("School quiz");chime();lesson("Correct! RM 50 reward.")}else lesson("Not quite. It is "+a[right]+".")}
 function world(){
  soundscape(.016);
  harbour();
@@ -486,7 +512,7 @@ function world(){
  talk();passenger();
  track($("msg").textContent.split(".")[0]);
  if(!paused){boost=Math.max(0,boost-.016);if(radio&&(beat+=.016)>.3){beat=0;const n=Math.floor(performance.now()/300),tune=[[262,330,392,330],[294,440,370,440],[196,247,294,392]][radio-1];tone(tune[n%4],.2,"triangle",0,.05)}}
- doorHere=null;if(!room&&!flight){const d=doors.find(d=>Math.hypot(d.x-car.x,d.y-car.y)<130);const hm=near&&near.n==home;doorHere=d?d.type:hm?"Home":null}
+ doorHere=null;if(!room&&!flight){const far=o=>Math.hypot(o.x-car.x,o.y-car.y),d=doors.filter(o=>far(o)<130).sort((a,b)=>far(a)-far(b))[0];const hm=near&&near.n==home;doorHere=d?d.type:hm?"Home":null}
  $("enter").hidden=paused||!(room||doorHere);$("enter").textContent=room?"Go outside":"Go into "+(doorHere=="Home"?"your house":"the "+doorHere);
  let at=false;if(room){const r=rooms[room.type];at=Math.hypot(room.x-r.at[0],room.z-r.at[1])<48;$("act").textContent=r.text;cockpit.visible=false;cam.near=1;cam.fov=75;cam.updateProjectionMatrix();
   cam.position.set(RX+room.x,24,r.z+room.z);cam.lookAt(RX+room.x+Math.cos(room.a)*100,18,r.z+room.z+Math.sin(room.a)*100);$("buy").hidden=true;$("fly").hidden=true}
