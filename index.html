@@ -658,7 +658,42 @@ function busLife(){here2=ride||room||flight||boat?null:stops.find(o=>Math.hypot(
  body.visible=cockpit.visible=false;for(const id of["buy","fly","enter","match","act","boat"])$(id).hidden=true;$("view").textContent=ride.seat?"Outside view":"Window seat";
  if(ride.seat){const co=Math.cos(car.a),si=Math.sin(car.a),h=car.h,at=(x,z)=>[car.x+co*x-si*z,car.y+si*x+co*z],[px,pz]=at(8,-2),[tx,tz]=at(22,-60);
   cam.near=1;cam.fov=72;cam.updateProjectionMatrix();cam.position.set(px,24+h,pz);cam.lookAt(tx,19+h,tz);arrow.position.set(0,-500,0)}}
+// Kuala Lumpur landmarks, placed in roughly their real directions from each other (spread out to fit)
+const landmarks=[],KL=C["Kuala Lumpur"],wm=lit("#f6f1e4");
+function place(name,lon,lat,r,make,at){const want=at||{x:KL.x+(lon-101.69)*K*15,y:KL.y-(lat-3.14)*K*15},p=spot(want,0,r);if(!p)return;solids.push({x:p.x,y:p.y,r,info:name});landmarks.push({...p,name});add(box(r*1.7,1,r*1.7),lit("#cfc8b8"),p.x,.7,p.y);make(p.x,p.y);sign(name,p.x,(make.h||90),p.y+r*.8,"#5a2a12")}
+const dm=(x,y,z,r,col)=>add(dome(r),lit(col),x,y,z);
+const viDoor=doors.find(d=>d.name=="Victoria Institution")||KL;
+place("Merdeka 118",0,0,55,(x,z)=>{const glass=lit("#5f8fb8");[[46,38,90],[38,30,90],[30,20,80],[20,8,60]].reduce((h,[lo,hi,t],i)=>{add(new THREE.CylinderGeometry(hi,lo,t,6).rotateY(i*.35),glass,x,h+t/2,z);add(new THREE.CylinderGeometry(hi+1,hi+1,3,6).rotateY(i*.35),wm,x,h+t,z);return h+t},0);add(cone(5,110,6),wm,x,375,z)},{x:viDoor.x-150,y:viDoor.y});
+place("Sultan Abdul Samad Building",101.694,3.149,80,(x,z)=>{const brick=lit("#b4553a");add(box(150,32,30),brick,x,16,z);for(let i=-66;i<=66;i+=12){add(box(2.5,26,3),wm,x+i,13,z+17);add(new THREE.CircleGeometry(5,10),glow("#3a2a22"),x+i+6,22,z+15.6)}add(box(152,3,34),wm,x,33,z);
+ add(box(24,80,24),brick,x,40,z+4);add(box(28,4,28),wm,x,62,z+4);const face=add(new THREE.CircleGeometry(7,18),glow("#fff"),x,71,z+16.5);dm(x,82,z+4,15,"#c8893a");add(cone(2,14),lit("#c8893a"),x,104,z+4);for(const k of[-48,48]){add(cyl(9,9,54),brick,x+k,27,z+8);dm(x+k,54,z+8,11,"#c8893a")}});
+place("Stadium Merdeka",101.700,3.137,95,(x,z)=>{add(new THREE.CylinderGeometry(84,66,24,28,1,true),new THREE.MeshLambertMaterial({color:"#d9d2c2",side:THREE.DoubleSide}),x,12,z);add(new THREE.CircleGeometry(66,28).rotateX(-Math.PI/2),lit("#3f9a48"),x,2.5,z);add(box(90,3,28),wm,x,36,z-76);for(const k of[-40,0,40])add(box(3,36,3),wm,x+k,18,z-86);for(const a of[.78,2.36,3.93,5.5]){const px=x+Math.cos(a)*92,pz=z+Math.sin(a)*92;add(cyl(1.5,3,120),wm,px,60,pz);add(box(20,12,5),glow("#fffbe0"),px,124,pz)}});
+place("Tugu Negara",101.684,3.149,55,(x,z)=>{add(cyl(46,46,2,28),lit("#4aa3c4"),x,2,z);add(cyl(20,24,12,16),lit("#777c80"),x,8,z);const bronze=lit("#6b5a32");for(let i=0;i<7;i++){const a=i*.9,h=i<3?26:18;add(cyl(2.5,3,h,6),bronze,x+Math.cos(a)*11*(i>0),14+h/2,z+Math.sin(a)*11*(i>0));add(new THREE.SphereGeometry(2.8,6,5),bronze,x+Math.cos(a)*11*(i>0),17+h,z+Math.sin(a)*11*(i>0))}add(cyl(.6,.6,30,5),bronze,x,55,z);add(box(14,9,1),glow("#c8102e"),x+7,66,z);
+ for(let a=3.6;a<5.9;a+=.38){add(box(12,14,8),wm,x+Math.cos(a)*46,7,z+Math.sin(a)*46);dm(x+Math.cos(a)*46,14,z+Math.sin(a)*46,6,"#c8893a")}});
+place("Carcosa Seri Negara",101.683,3.138,65,(x,z)=>{add(box(96,30,38),wm,x,16,z);add(box(34,42,48),wm,x,21,z+4);for(let i=-44;i<=44;i+=11){add(box(2,28,2),wm,x+i,14,z+27);add(box(6,9,1),glow("#4a4035"),x+i,20,z+19.5)}for(const[px,w,y]of[[-32,44,31],[32,44,31],[0,40,43]]){const r2=add(cone(w*.62,20,4).rotateY(Math.PI/4),lit("#a8432f"),x+px,y+10,z)}for(let i=-55;i<=55;i+=22)palm(x+i,z+52,false)});
+place("Masjid Negara",101.692,3.141,65,(x,z)=>{add(box(100,18,70),wm,x,9,z);add(new THREE.ConeGeometry(42,22,16),new THREE.MeshLambertMaterial({color:"#2f8f8a",flatShading:true}),x-10,30,z);add(cyl(3,4,150),wm,x+48,75,z);add(cone(9,26,16),lit("#2f8f8a"),x+48,162,z)});
+place("Menara KL",101.704,3.153,45,(x,z)=>{add(cone(44,40,9),lit("#3d7a45"),x,20,z);add(cyl(7,12,230),lit("#d9d6cd"),x,140,z);add(cyl(24,12,28,12),lit("#d9d6cd"),x,265,z);add(cyl(14,24,14,12),lit("#2a6f9e"),x,286,z);add(cyl(1,3,80,6),wm,x,332,z)});
+place("Istana Negara",101.668,3.151,85,(x,z)=>{add(box(150,30,50),wm,x,15,z);add(box(56,46,60),wm,x,23,z);dm(x,46,z,26,"#e0b020");for(const k of[-56,56])dm(x+k,30,z,15,"#e0b020");add(box(170,8,3),lit("#e0b020"),x,4,z+52)});
+// apartment blocks in every town
+for(const k of Object.values(C))for(let n=0;n<2;n++){const p=spot(k,200,34);if(!p)continue;const h=90+((k.x+n*37)|0)%5*14,col=lit(["#e9dcc3","#c9dbe6","#e7c4b6","#d5e3cb"][(n+k.n.length)%4]);solids.push({...p,r:34,info:"Apartments in "+k.n});add(box(54,h,30),col,p.x,h/2,p.y);for(let y=14;y<h;y+=14){add(box(58,2,36),wm,p.x,y,p.y);for(let i=-18;i<=18;i+=12)add(box(6,7,1),glow("#4a6a86"),p.x+i,y+6,p.y+15.6)}add(box(16,10,16),col,p.x,h+5,p.y)}
+// hill ranges roughly where Malaysia's mountains are
+const ranges=[[[101,6],[101.2,5.3],[101.4,4.5],[101.65,3.8],[101.95,3.1],[102.15,2.7]],[[100.8,5.5],[100.85,4.9]],[[102.3,4.7],[101.95,3.9]],[[102.6,2.38],[102.63,2.36]],[[115.7,4.9],[116,5.4],[116.3,5.85],[116.7,6.4]],[[110.1,1.25],[111,1.3],[112.2,1.75],[113.4,1.6],[114.6,2.4],[115.2,3.4],[115.55,4.1]]],jungle=["#2f6b3a","#3d7f45","#285c36"].map(lit);
+let hills=0;for(const line3 of ranges){const pts=line3.map(a=>P(...a));for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/150)||1;for(let j=0;j<n;j++)for(const side of[-1,1]){const r=70+Math.random()*90,p={x:a.x+(b.x-a.x)*j/n+side*Math.random()*220,y:a.y+(b.y-a.y)*j/n+Math.random()*120-60};
+ if(!open(p,r+20)||Object.values(C).some(k=>Math.hypot(k.x-p.x,k.y-p.y)<950))continue;add(new THREE.SphereGeometry(r,9,6,0,Math.PI*2,0,Math.PI/2),jungle[hills++%3],p.x,0,p.y).scale.y=.6+Math.random()*.9;solids.push({...p,r:r*.9,info:"Hills"})}}}
+// robbery and police chase
+let heist=null,nextHeist=25;
+function along(path,d){for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(d<=len||i==path.length-1){const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,t=Math.max(0,Math.min(d,len));return{x:a.x+ux*t+uy*17,y:a.y+uy*t-ux*17,a:Math.atan2(uy,ux)}}d-=len}}
+function startHeist(){const near4=roads.filter(r=>segDist(car,r)<600);if(!near4.length)return;let[a,b]=near4[Math.random()*near4.length|0];const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(.05,Math.min(.9,((car.x-a.x)*dx+(car.y-a.y)*dy)/(dx*dx+dy*dy)+.15)),path=[{x:a.x+dx*t,y:a.y+dy*t},b];
+ let prev=a,node=b,total=Math.hypot(dx,dy)*(1-t);while(total<12000){const nx=roads.filter(r=>r.includes(node)).map(r=>r[0]===node?r[1]:r[0]),go=nx.filter(n=>n!==prev),next=(go.length?go:nx)[Math.random()*(go.length||nx.length)|0];total+=Math.hypot(next.x-node.x,next.y-node.y);path.push(next);prev=node;node=next}
+ const getaway=makeCar("#15151a",1),cops=[makeCar("#fff",8),makeCar("#fff",8)];scene.add(getaway,...cops);heist={path,d:120,t:0,caught:0,getaway,cops,siren:0};say("Robbery! The suspects are fleeing and police are giving chase.");tone(880,.2);tone(880,.2,"square",.3)}
+function crime(dt){if(!heist){if((nextHeist-=dt)<0){nextHeist=20;if(!flight&&!boat&&!ride&&!room)startHeist()}return}
+ const h=heist;h.t+=dt;if(!h.caught)h.d+=300*dt;
+ const set=(m,d)=>{const q=along(h.path,d);m.position.set(q.x,liftAt(q,q.a,99),q.y);m.rotation.y=-q.a;return q},r=set(h.getaway,h.d),gap5=h.caught?48:Math.max(48,260-h.t*9);
+ h.cops.forEach((m,i)=>{set(m,h.d-gap5-i*52);flash(m,true)});h.at=r;
+ const far5=Math.hypot(r.x-car.x,r.y-car.y);if(far5<900&&(h.siren-=dt)<0){h.siren=.8;const lv=.001+.08*(1-far5/900);tone(960,.4,"square",0,lv);tone(720,.4,"square",.4,lv)}
+ if(!h.caught){const mineCatch=mine==8&&!flight&&!boat&&!ride&&!room&&far5<45;if(mineCatch||h.t>26){h.caught=h.t;if(mineCatch){money+=300;track("Police reward");chime();say("You stopped the suspects! RM 300 reward.")}else say("The police have caught the suspects.")}}
+ else if(h.t-h.caught>9){scene.remove(h.getaway,...h.cops);heist=null;nextHeist=50}}
 function world(){
+ if(!paused)crime(.016);
  breeze.value=performance.now()/1000*(rain.visible?2.2:1);
  jukebox();
  friends(.016);
@@ -780,6 +815,7 @@ function draw(){
  ren.render(scene,cam);
  mm.setTransform(1,0,0,1,0,0);mm.clearRect(0,0,220,260);if(flight)mm.scale(.005,.005);else if(east(car)){mm.scale(.0102,.0102);mm.translate(-21560,0)}else{mm.scale(.0219,.0195);mm.translate(169,0)};
  mm.fillStyle=green;mm.fill(land);mm.strokeStyle="#fff";mm.lineWidth=68;mm.stroke(land);roads.forEach(r=>line(mm,r,85,"#333"));
+ if(heist&&heist.at){mm.fillStyle="#e00";mm.fillRect(heist.at.x-200,heist.at.y-200,400,400)}
  for(const o of others.values()){mm.fillStyle=o.col;mm.fillRect(o.x-150,o.y-150,300,300)}
  for(const p of ports){mm.fillStyle="#1d4f91";mm.fillRect(p.x-120,p.y-120,240,240)}
  for(const[p,col]of[[goal,"#f4c430"],[car,"#ff6a00"]]){mm.fillStyle=col;mm.beginPath();mm.arc(p.x,p.y,290,0,7);mm.fill()}
