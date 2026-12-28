@@ -340,7 +340,7 @@ try{const d=JSON.parse(localStorage.getItem("mrtBank"));if(d){savings=d.savings;
 const bankSave=()=>{save();try{localStorage.setItem("mrtBank",JSON.stringify({savings,ledger}))}catch(e){}};
 const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
 function phone(app="home"){if(room&&room.type=="War")return say("There are no mobile phones in 1941.");const back="<br>"+B("home","Apps");let h="";
- if(app=="home")h="<h3>My phone</h3>"+["bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
+ if(app=="home")h="<h3>My phone</h3>"+["hs:menu,My house","hs:visit,Visit friends","bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
  if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet ${cash(money)}<br>Savings ${cash(savings)}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
  if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+B("go:ASEAN hall","ASEAN meeting")+mts.filter(m=>!m.far).map(m=>B("go:"+m.n,m.n)).join(""))+(region(car)==5?B("go:Castle Hill","Castle Hill"):"")+back;
  if(app=="wx")h="<h3>Weather</h3>"+["Auto","Sunset","Sunny","Rain","Night"].map(n=>B("wx:"+n,n)).join("")+back;
@@ -351,7 +351,7 @@ function closePhone(){$("ph").hidden=true;paused=false}
 $("phone").onclick=()=>{wake();phone()};
 $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act.split(":");
  if(k=="close")return closePhone();
- if(k=="car")return pickCar(v);if(k=="mp")return lobby(v);
+ if(k=="car")return pickCar(v);if(k=="hs")return houseAct(v);if(k=="mp")return lobby(v);
  if(k=="cus")return clearCustoms(v);
  if(k=="war")return startWar();
  if(k=="bus")return takeBus(v);
@@ -552,7 +552,7 @@ const others=new Map(),chat=["Hello!","Follow me!","Jom makan!","Nice driving!"]
 if(window.claude&&window.claude.use)window.claude.use("room").then(r=>{net=r}).catch(()=>{});
 const greet=()=>{sayWhat=sayId++%chat.length;say("You said: "+chat[sayWhat])};
 function friends(dt){if(!net){$("say").textContent="Multiplayer";return}
- if((netAt-=dt)<0){netAt=.1;net.presence({x:Math.round(car.x),y:Math.round(car.y),a:+car.a.toFixed(2),h:Math.round(car.h+alt),k:mine,m:flight?2:boat?1:0,i:room?1:0,s:sayId,w:sayWhat}).catch(()=>{})}
+ if((netAt-=dt)<0){netAt=.1;net.presence({x:Math.round(car.x),y:Math.round(car.y),a:+car.a.toFixed(2),h:Math.round(car.h+alt),k:mine,m:flight?2:boat?1:0,i:room?1:0,s:sayId,w:sayWhat,...houseData()}).catch(()=>{})}
  const here=new Set();
  for(const q of net.peers()){if(q.sameTab||q.kind!="viewer"||here.size>=8)continue;const d=q.presence;if(![d.x,d.y,d.a,d.h,d.k,d.m].every(Number.isFinite))continue;here.add(q.peer);let o=others.get(q.peer);
   if(!o){const n=++joined,col=paint[(n-1)%8],g2=new THREE.Group(),name=new THREE.Sprite(new THREE.SpriteMaterial({map:label("Player "+n,"#111","#fff")})),talk2=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(chat[0]),depthTest:false}));name.scale.set(48,9,1);name.position.y=40;talk2.scale.set(48,20,1);talk2.position.y=56;talk2.visible=false;scene.add(g2);g2.add(name,talk2);
@@ -578,7 +578,7 @@ const puffs=Array.from({length:6},()=>{const m=add(new THREE.SphereGeometry(2,6,
 let channel=0,lampOn=true,sitting=false,cooking=0,shower=0,dress=0,at2=null;
 const homeSpots=[["Bed",-30,-40,"Sleep"],["TV",40,-44,"Change TV channel"],["Sofa",40,16,"Sit on the sofa"],["Lamp",-22,-52,"Switch the lamp"],["Fridge",52,14,"Drink sirap bandung"],["Stove",52,39,"Cook nasi lemak"],["Sink",52,63,"Wash the dishes"],["Table",2,38,"Eat at the table"],["Wardrobe",-50,15,"Change clothes"],["Shower",-42,54,"Take a shower"]];
 let meal=false;
-function useHome(){if(!at2)return;const n=at2[0];
+function useHome(){if(!at2){if(petNear)stroke();return}const n=at2[0];
  if(n=="Bed"){weather("Sunny");save();chime();say("Good morning! You slept well. Game saved.")}
  if(n=="TV"){channel=(channel+1)%4;tone(700,.1);say(["TV off.","Watching the news.","Watching football.","Watching a cooking show."][channel])}
  if(n=="Sofa"){sitting=true;room.x=40;room.z=4;room.a=-Math.PI/2;say("Relax. Move to stand up.")}
@@ -1007,6 +1007,53 @@ $("say").onclick=()=>{wake();if(net&&!p2p)return greet();
  openPanel(p2p?`<h3>Play together</h3><p>Join code<br><b style="font-size:30px">${p2p.code}</b></p>${B("mp:hi","Say hi")}${B("mp:leave","Leave game")}`:`<h3>Play together</h3>${B("mp:host","Host a game")}<p>or enter a friend's code</p><input id="code" inputmode="numeric" maxlength="5" placeholder="12345" style="font-size:22px;width:110px;text-align:center"><br>${B("mp:join","Join")}`)};
 function lobby(v){if(v=="hi"){closePhone();return greet()}if(v=="leave"){closePhone();return leaveRoom("You left the game.")}
  const code=v=="host"?String(10000+Math.random()*90000|0):$("code").value.trim();if(!/^\d{5}$/.test(code)){say("Enter the 5 digit code.");return}closePhone();joinRoom(v=="host",code)}
+// house decorating, pets and visiting friends
+const palette={wall:[["Cream","#d8d0c0"],["Sky","#a9d4ee"],["Mint","#b5e0c4"],["Pink","#f2c4ce"],["Navy","#2c3e66"]],floor:[["Wood","#9a7b5f"],["Tile","#d9d9d9"],["Teak","#6b4a2f"],["Red","#8d3b36"]],sofa:[["Teal","#2a9d8f"],["Red","#c8102e"],["Purple","#6a4c93"],["Mustard","#d9a514"]],bed:[["Blue","#3a6ea5"],["Green","#3f7d45"],["Rose","#c8577a"],["Black","#22252b"]]},extras=["Plants","Painting","Fish tank","Trophy"],petKinds=["","Cat","Dog"];
+const cleanName=t=>String(t||"").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,12),uid=Math.random().toString(36).slice(2,10);
+let design={wall:0,floor:0,sofa:0,bed:0,ex:0,pet:0,name:""};
+try{const d=JSON.parse(localStorage.getItem("mrtHouse"));if(d)design={...design,...d}}catch(e){}
+const keepHouse=()=>{try{localStorage.setItem("mrtHouse",JSON.stringify(design))}catch(e){}};
+const hz=rooms.Home.z,skin={wall:[hb(1,50,158,"#000",-79,25,0),hb(1,50,158,"#000",79,25,0),hb(158,50,1,"#000",0,25,-79)],floor:[hb(158,.2,158,"#000",0,.6,0)],sofa:[hb(20.6,10.6,44.6,"#000",40,5,-12),hb(20.6,18.6,6.6,"#000",40,12,10)],bed:[hb(34.6,9.6,56.6,"#000",-52,5,-40)]};
+const group3=()=>{const q=new THREE.Group();scene.add(q);return q},deco=extras.map(group3),dp=(i,w,h,d,col,x,y,z)=>add(box(w,h,d),glow(col),RX+x,y,hz+z,deco[i]);
+for(const[x,z]of[[-70,-68],[70,-68],[-20,68]]){dp(0,10,10,10,"#b5651d",x,5,z);add(new THREE.SphereGeometry(10,8,6),glow("#2f8f46"),RX+x,18,hz+z,deco[0])}
+dp(1,36,24,.6,"#e0b020",-22,30,-78);dp(1,32,20,.6,"#4aa3c4",-22,30,-77.6);dp(1,32,7,.6,"#3f8a46",-22,23.5,-77.3);
+dp(2,14,12,32,"#554433",70,6,-30);dp(2,12,16,30,"#4ac0e8",70,20,-30);for(let i=0;i<4;i++)dp(2,3,2,5,"#ff7a2a",63.6,15+i*3,-42+i*8);
+dp(3,12,12,12,"#6b4a2a",68,6,-62);dp(3,8,3,8,"#e0b020",68,13.5,-62);add(cone(6,12,10).rotateX(Math.PI),glow("#ffd23f"),RX+68,21,hz-62,deco[3]);
+const pet=group3(),legs2=[];let petType=-1,petTag=null,petPos={x:10,z:20},petNear=false,bark=0;
+const petBubble=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex("Meow!"),depthTest:false}));petBubble.visible=false;scene.add(petBubble);
+function buildPet(type,name){while(pet.children.length)pet.remove(pet.children[0]);legs2.length=0;petType=type;petTag=name;if(!type)return;const cat=type==1,fur=glow(cat?"#e8953a":"#8a5a32"),dark=glow("#2a1c12"),part2=(w,h,d,m,x,y,z)=>add(box(w,h,d),m,x,y,z,pet);
+ part2(cat?14:18,cat?6:8,cat?6:8,fur,0,9,0);part2(7,7,7,fur,cat?9:12,13,0);for(const z of[-2,2]){const e=add(cone(1.6,cat?4:3,4),cat?fur:dark,cat?9:12,18,z*(cat?1:1.6),pet);part2(.5,1.3,1.3,dark,cat?12.7:15.7,14,z)}
+ if(!cat)part2(3,3,4,dark,16,12,0);const tail=part2(2,cat?12:7,2,fur,cat?-8:-10,cat?15:13,0);tail.rotation.z=cat?.4:.9;for(const x of[-5,5])for(const z of[-2.5,2.5])legs2.push(part2(2.4,6,2.4,fur,x,3,z));
+ if(name){const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:label(name,"#14532d","#fff")}));tag.scale.set(26,5,1);tag.position.set(0,26,0);pet.add(tag)}}
+const guests=new Map();
+const houseData=()=>({u:uid,o:[design.wall,design.floor,design.sofa,design.bed,design.ex,design.pet],pn:design.name,v:room&&room.type=="Home"?(room.owner||uid):"",rx:room?Math.round(room.x):0,rz:room?Math.round(room.z):0,hh:home?1:0});
+const visitable=()=>net?net.peers().filter(q=>!q.sameTab&&q.kind=="viewer"&&q.presence.hh&&Array.isArray(q.presence.o)):[];
+const readDesign=d=>{const[wall,floor,sofa,bed,ex,pt]=d.o.map(n=>Math.abs(n|0));return{wall,floor,sofa,bed,ex,pet:pt%3,name:cleanName(d.pn)}};
+function housePanel(page="menu"){const pick=(key,title)=>`<h4>${title}</h4>`+palette[key].map(([n],i)=>B("hs:set|"+key+"|"+i,(design[key]==i?"&#10003; ":"")+n)).join("");let h;
+ if(page=="visit"){const list=visitable();h="<h3>Visit friends</h3>"+(list.length?list.map((q,i)=>B("hs:go|"+i,"House of player "+(i+1))).join(""):"<p>No friends with a house are online. Join a game from the Multiplayer button.</p>")}
+ else if(!home)h="<h3>My house</h3><p>Buy a kampung house first. Drive up to one.</p>";
+ else h="<h3>My house</h3>"+pick("wall","Walls")+pick("floor","Floor")+pick("sofa","Sofa")+pick("bed","Bed")+"<h4>Decorations</h4>"+extras.map((n,i)=>B("hs:ex|"+i,(design.ex>>i&1?"&#10003; ":"")+n)).join("")+`<h4>My pet</h4>${B("hs:pet|1",(design.pet==1?"&#10003; ":"")+"Cat")}${B("hs:pet|2",(design.pet==2?"&#10003; ":"")+"Dog")}${B("hs:pet|0","No pet")}<br><input id="petname" maxlength="12" placeholder="Pet name" value="${cleanName(design.name)}" style="font-size:18px;width:140px;text-align:center">${B("hs:name","Save name")}`;
+ openPanel(h)}
+function houseAct(v){const[a,b,c20]=v.split("|");
+ if(a=="menu"||a=="visit")return housePanel(a);
+ if(a=="go"){const q=visitable()[+b];closePhone();if(!q)return say("That friend left.");if(flight||boat||ride||room&&room.type=="War")return say("Finish your trip first.");enterRoom("Home");room.owner=String(q.presence.u).slice(0,12);room.peer=q.peer;room.guest=readDesign(q.presence);petPos={x:10,z:20};return say("You are visiting your friend's house.")}
+ if(a=="set")design[b]=+c20;if(a=="ex")design.ex^=1<<+b;if(a=="pet")design.pet=+b;if(a=="name"){design.name=cleanName($("petname").value);if(design.name)say("Your pet is now called "+design.name+".")}
+ keepHouse();const top=$("ph").scrollTop;housePanel();$("ph").scrollTop=top}
+for(const ev of["keydown","keyup"])$("ph").addEventListener(ev,e=>{if(e.target.tagName=="INPUT")e.stopPropagation()});
+function household(dt){const inHome=!!room&&room.type=="Home";pet.visible=inHome;petBubble.visible=false;petNear=false;
+ if(inHome&&room.guest){const q=visitable().find(q=>q.peer===room.peer);if(q)room.guest=readDesign(q.presence);else{room=null;say("Your friend left, so you are back outside.")}}
+ const here4=!!room&&room.type=="Home",d=here4&&room.guest||design;
+ for(const key in skin)for(const m of skin[key])m.material.color.set(palette[key][d[key]%palette[key].length][1]);deco.forEach((q,i)=>q.visible=!!(d.ex>>i&1));
+ const list=here4&&net?net.peers().filter(q=>!q.sameTab&&q.kind=="viewer"&&q.presence.v===(room.owner||uid)&&Number.isFinite(q.presence.rx)&&Number.isFinite(q.presence.rz)):[],seen2=new Set(list.map(q=>q.peer));
+ for(const q of list){let f3=guests.get(q.peer);if(!f3){f3=group3();add(box(8,16,10),glow("#2a6bff"),0,14,0,f3);add(new THREE.SphereGeometry(4.5,8,6),glow("#c68642"),0,26,0,f3);add(box(7,7,9),glow("#223"),0,3.5,0,f3);guests.set(q.peer,f3)}f3.position.set(RX+q.presence.rx,0,hz+q.presence.rz)}
+ for(const[id,f3]of guests)if(!seen2.has(id)){scene.remove(f3);guests.delete(id)}
+ if(!here4){pet.visible=false;return}
+ if(d.pet!==petType||d.name!==petTag)buildPet(d.pet,d.name);if(!d.pet)return;
+ const dx=room.x-petPos.x,dz=room.z-petPos.z,far=Math.hypot(dx,dz),walking=far>24&&!paused;if(walking){petPos.x+=dx/far*34*dt;petPos.z+=dz/far*34*dt}
+ pet.position.set(RX+petPos.x,0,hz+petPos.z);pet.rotation.y=-Math.atan2(dz,dx);legs2.forEach((l,i)=>l.rotation.z=walking?Math.sin(performance.now()/90+(i%2)*3)*.6:0);
+ petNear=far<32&&!at2;if(petNear){$("act").hidden=paused;$("act").textContent="Stroke "+(d.name||"your "+petKinds[d.pet].toLowerCase())}
+ if((bark-=dt)>0){petBubble.visible=true;petBubble.position.set(RX+petPos.x,34,hz+petPos.z);petBubble.scale.set(22,9,1)}}
+function stroke(){const d=room.guest||design;bark=2;petBubble.material.map=bubbleTex(d.pet==1?"Meow!":"Woof!");tone(d.pet==1?880:220,.25,"triangle",0,.15);tone(d.pet==1?660:180,.25,"triangle",.2,.12)}
 function world(){
  styleTraffic(.016);
  follow(.016);
@@ -1133,7 +1180,7 @@ function draw(){
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();heavens();winter();homeLife();busLife();lookAround();highland();warLife(.016);summit(.016);railLife();
+ world();heavens();winter();homeLife();household(.016);busLife();lookAround();highland();warLife(.016);summit(.016);railLife();
  ren.render(scene,cam);
  drawHud();
  if(!(room&&room.type=="War"))$("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, ${cash(money)}${damage?", damage "+damage+"%":""}`;
