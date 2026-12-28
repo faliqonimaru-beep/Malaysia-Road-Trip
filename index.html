@@ -55,6 +55,12 @@ canvas#c{touch-action:none}
 #game.wide #ph{width:340px;height:92%}
 #game.cine::before{content:"";position:absolute;inset:0;pointer-events:none;border-top:7vh solid #000;border-bottom:7vh solid #000}
 [hidden]{display:none!important}
+#goal{padding:3px 9px;font-size:12px;border-width:2px}#goal b{font-size:16px}
+#speed{padding:3px 9px;font-size:11px;border-width:2px}#speed b{font-size:22px}
+#more{position:absolute;left:8px;top:70px;z-index:1;width:44px;height:40px;border:2px solid var(--ink);border-radius:8px;background:var(--sign);color:var(--ink);font-size:22px}
+#game #extra{display:none!important;top:116px;grid-template-columns:auto auto;gap:5px;z-index:2}
+#game.open #extra{display:grid!important}
+.pad button,#more{opacity:.85}
 </style>
 </head>
 <body>
@@ -71,7 +77,8 @@ canvas#c{touch-action:none}
 <button id="buy" class="sign" hidden></button>
 <div id="ph" hidden></div><input type="file" id="songs" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
 <button id="boat" class="sign" hidden></button><button id="match" class="sign" hidden>Play a penalty shootout</button><button id="enter" class="sign" hidden></button><button id="act" class="sign" hidden></button>
-<div id="extra"><button id="turn">Landscape</button><button id="phone">Phone</button><button id="open">Menu</button><button id="view">Inside view</button><button id="fm">Radio: off</button><button id="cine">Cinema</button><button id="say">Multiplayer</button><button id="swap">Change car</button><button id="horn">Horn</button><button id="mute">Sound on</button></div>
+<button id="more" aria-label="All controls">☰</button>
+<div id="extra"><button id="addsong">Add songs</button><button id="turn">Landscape</button><button id="phone">Phone</button><button id="open">Menu</button><button id="view">Inside view</button><button id="fm">Radio: off</button><button id="cine">Cinema</button><button id="say">Multiplayer</button><button id="swap">Change car</button><button id="horn">Horn</button><button id="mute">Sound on</button></div>
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left">◀</button><button data-k="r" aria-label="Steer right">▶</button><button data-k="h" aria-label="Handbrake" style="font-size:14px">Drift</button></div>
 <div class="pad" style="right:12px"><button data-k="d" aria-label="Brake or reverse">▼</button><button data-k="u" aria-label="Accelerate">▲</button></div>
 </div>
@@ -579,6 +586,22 @@ async function startSong(){const run=songRun,song=songs[track4%songs.length];loa
 function jukebox(){if(radio==4&&songs.length){if(ac&&!muted&&!songSrc&&!loading)startSong()}else if(songSrc||loading)stopSong()}
 $("songs").onchange=e=>{const picked=[...e.target.files],room5=5-songs.length;for(const file of picked.slice(0,room5))songs.push({name:file.name.replace(/\.[^.]+$/,"").slice(0,40),data:file});e.target.value="";keepSongs();phone("radio");if(picked.length>room5)say("Only 5 songs fit. Remove one to add more.")};
 function mySongs(){return "<hr><h4>My songs "+songs.length+"/5</h4>"+songs.map((o,i)=>"<div>"+B("play:"+i,(radio==4&&i==track4?"&#9654; ":"")+esc(o.name))+B("del:"+i,"Remove")+"</div>").join("")+(songs.length<5?B("add","Add songs from files"):"")+(songs.length>1?B("next","Next song"):"")}
+// one button for all controls, and swipe to look around
+$("more").onclick=()=>$("game").classList.toggle("open");
+$("extra").addEventListener("click",e=>{if(e.target.tagName=="BUTTON")$("game").classList.remove("open")});
+$("addsong").onclick=()=>{wake();if(songs.length>=5){phone("radio");say("You have 5 songs. Remove one first.")}else $("songs").click()};
+let lookX=0,lookY=0,finger=null,lookIdle=0;
+c.addEventListener("pointerdown",e=>{$("game").classList.remove("open");if(finger)return;finger={id:e.pointerId,x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)});
+c.addEventListener("pointermove",e=>{if(!finger||e.pointerId!=finger.id)return;let dx=e.clientX-finger.x,dy=e.clientY-finger.y;finger.x=e.clientX;finger.y=e.clientY;if($("game").classList.contains("turned"))[dx,dy]=[dy,-dx];
+ lookX+=dx*.008;lookY=Math.max(-.6,Math.min(.9,lookY+dy*.005));lookIdle=0});
+for(const ev of["pointerup","pointercancel"])c.addEventListener(ev,e=>{if(finger&&e.pointerId==finger.id)finger=null});
+const upAxis=new THREE.Vector3(0,1,0);
+function lookAround(){lookX=Math.atan2(Math.sin(lookX),Math.cos(lookX));
+ if(!finger&&!room&&!flight&&Math.abs(car.v)>60&&(lookIdle+=.016)>1.5){lookX*=.93;lookY*=.93}
+ if(Math.abs(lookX)<.002&&Math.abs(lookY)<.002)return;
+ if(room||(flight?seatView:view&&!boat)){cam.rotateOnWorldAxis(upAxis,-lookX);cam.rotateX(-lookY*.7);return}
+ const dx=cam.position.x-car.x,dz=cam.position.z-car.y,co=Math.cos(lookX),si=Math.sin(lookX),base=alt+car.h;
+ cam.position.set(car.x+dx*co-dz*si,Math.max(base+8,cam.position.y+lookY*90),car.y+dx*si+dz*co);cam.lookAt(car.x,base+10,car.y)}
 function world(){
  jukebox();
  friends(.016);
@@ -696,7 +719,7 @@ function draw(){
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();heavens();homeLife();
+ world();heavens();homeLife();lookAround();
  ren.render(scene,cam);
  mm.setTransform(1,0,0,1,0,0);mm.clearRect(0,0,220,260);if(flight)mm.scale(.005,.005);else if(east(car)){mm.scale(.0102,.0102);mm.translate(-21560,0)}else{mm.scale(.0219,.0195);mm.translate(169,0)};
  mm.fillStyle=green;mm.fill(land);mm.strokeStyle="#fff";mm.lineWidth=68;mm.stroke(land);roads.forEach(r=>line(mm,r,85,"#333"));
