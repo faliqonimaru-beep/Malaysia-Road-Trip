@@ -87,11 +87,7 @@ canvas#c{touch-action:none}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const K=2200, P=(lon,lat)=>{if(lat>6.7&&lon<103){const k=Math.min(1,(lat-6.7)/1.3);lon=101+(lon-101)*(1+.55*k);lat=6.7+(lat-6.7)*1.55}
- else if(lat>1&&lat<1.42&&lon>103.55&&lon<104.15){lon=103.85+(lon-103.85)*1.4;lat=1.42-(1.42-lat)*2.1}
- else if(lat<-4){lon=110+(lon-110)*1.4;lat=-5.5+(lat+5.5)*1.4}
- else if(lon<104.6&&lat>-4&&lat<5.5-(lon-98)*.85){lon=104+(lon-104)*1.3;lat=1+(lat-1)*1.3}
- return{x:(lon-99.8)*K,y:(7-lat)*K}};
+const dashes=[],treeMeshes=[],K=5500, P=(lon,lat)=>({x:(lon-99.8)*K,y:(7-lat)*K});
 const coast=[[100.17,6.7],[100.3,6.2],[100.45,5.4],[100.4,5],[100.6,4.7],[100.62,4.2],[101,3.6],[101.3,3],[101.35,2.8],[101.8,2.5],[102.25,2.17],[103,1.6],[103.52,1.27],[103.75,1.45],[104.28,1.37],[104.15,1.75],[103.85,2.45],[103.45,2.9],[103.4,3.85],[103.47,4.75],[103.15,5.35],[102.45,6],[102.1,6.25],[101.8,5.75],[101.15,5.65],[101,6.25],[100.6,6.45]].map(a=>P(...a));
 const borneo=[[109.65,2.05],[110.35,1.72],[111.1,1.9],[111.4,2.7],[112.2,2.9],[113,3.25],[113.6,3.9],[114,4.6],[115.1,4.95],[116.05,6.1],[116.75,7],[117.7,6.5],[117.6,6],[118.1,5.95],[119.25,5.2],[118.3,4.95],[118.7,4.5],[117.9,4.15],[116.5,4.35],[115.8,4.1],[115.5,3],[114.5,1.5],[112.2,1.5],[111.5,1],[110.6,.9],[109.65,1.6]].map(a=>P(...a));
 const shapeOf=pts=>pts.map(a=>P(...a));
@@ -102,10 +98,10 @@ const sumatra=shapeOf([[95.3,5.6],[97.5,5.2],[99,3.8],[100.3,2.4],[101.5,1.7],[1
 const java=shapeOf([[105.2,-6],[106.85,-5.9],[110,-6.7],[112.8,-6.95],[114.45,-7.8],[114.3,-8.7],[108,-7.8],[105.2,-6.8]]);
 const bali=shapeOf([[114.65,-8.1],[115.2,-8.05],[115.7,-8.35],[115.3,-8.85],[115.05,-8.7]]);
 const penang=shapeOf([[99.98,5.55],[100.22,5.56],[100.34,5.45],[100.33,5.28],[100.24,5.17],[100.02,5.2],[99.93,5.37]]);
-const region=o=>{const lat=7-o.y/2200,lon=o.x/2200+99.8;return lat<-4?(lon>116.35?4:3):o.x>15000?1:lat<5.5-(lon-98)*.78?2:0};
+const region=o=>{const lat=7-o.y/K,lon=o.x/K+99.8;return lat<-4?(lon>114.55?4:3):o.x>6.8*K?1:lat<5.5-(lon-98)*.78?2:0};
 const east=region,C={};
 const rivers=[["Sungai Perak",[101.35,5.4],[101,4.9],[100.95,4.2],[100.75,3.9]],["Sungai Pahang",[102.45,4],[102.4,3.45],[102.9,3.5],[103.43,3.53]],["Sungai Kelantan",[102.12,5.2],[102.14,5.7],[102.2,6.18]],["Sungai Klang",[101.82,3.3],[101.55,3.02],[101.33,3]],["Sungai Kinabatangan",[116.9,5.2],[117.8,5.45],[118.65,5.55]],["Sungai Rajang",[113.6,2],[112.4,2.05],[111.45,2.7]]].map(([name,...pts])=>({name,pts:pts.map(a=>P(...a))}));
-[["Kangar",100.2,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Butterworth",100.52,5.4,"Ferry and bridge to the island"],["Penang",100.2,5.41,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"],["Hat Yai",100.47,7,"Fried chicken at the night market"],["Surat Thani",99.33,9.1,"Gateway to the islands"],["Phuket",98.4,7.89,"Beaches and Big Buddha"],["Hua Hin",99.9,12.55,"Seaside town"],["Bangkok",100.55,13.75,"Sawasdee! Try pad thai"],["Singapore",103.85,1.25,"Chicken rice by the Merlion"],["Bandar Seri Begawan",114.94,4.72,"Visit Kampong Ayer"],["Medan",98.75,3.55,"Durian from Ucok"],["Lake Toba",99.05,2.7,"The great volcanic lake"],["Jakarta",106.85,-6.2,"Nasi goreng time"],["Yogyakarta",110.37,-7.75,"Borobudur is near"],["Surabaya",112.75,-7.3,"City of heroes"],["Denpasar",115.2,-8.65,"Welcome to Bali"],["Ubud",115.3,-8.42,"Rice terraces and temples"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
+[["Kangar",100.27,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Butterworth",100.52,5.4,"Ferry and bridge to the island"],["Penang",100.2,5.41,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"],["Hat Yai",100.47,7,"Fried chicken at the night market"],["Surat Thani",99.33,9.1,"Gateway to the islands"],["Phuket",98.4,7.89,"Beaches and Big Buddha"],["Hua Hin",99.9,12.55,"Seaside town"],["Bangkok",100.55,13.75,"Sawasdee! Try pad thai"],["Singapore",103.85,1.25,"Chicken rice by the Merlion"],["Bandar Seri Begawan",114.94,4.72,"Visit Kampong Ayer"],["Medan",98.75,3.55,"Durian from Ucok"],["Lake Toba",99.05,2.7,"The great volcanic lake"],["Jakarta",106.85,-6.2,"Nasi goreng time"],["Yogyakarta",110.37,-7.75,"Borobudur is near"],["Surabaya",112.75,-7.3,"City of heroes"],["Denpasar",115.2,-8.65,"Welcome to Bali"],["Ubud",115.3,-8.42,"Rice terraces and temples"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
 const roads=[];
 ["Kangar,Alor Setar,Butterworth,Ipoh,Kuala Lumpur,Seremban,Melaka,Johor Bahru,Mersing,Kuantan,Kuala Terengganu,Kota Bharu,Gua Musang,Kuala Lumpur,Kuantan","Butterworth,Gerik,Kota Bharu","Butterworth,Penang","Kuching,Sibu,Bintulu,Miri,Bandar Seri Begawan,Kota Kinabalu,Kundasang,Sandakan,Tawau","Kangar,Hat Yai,Surat Thani,Hua Hin,Bangkok","Surat Thani,Phuket","Johor Bahru,Singapore","Medan,Lake Toba","Jakarta,Yogyakarta,Surabaya","Denpasar,Ubud"].forEach(s=>{const a=s.split(",");for(let i=1;i<a.length;i++)roads.push([C[a[i-1]],C[a[i]]])});
 const land=new Path2D();coast.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath();borneo.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath();
@@ -124,9 +120,7 @@ let goal,trips=0,msgT=7;
 function newGoal(){const l=Object.values(C).filter(k=>k!==goal&&east(k)==east(car)&&Math.hypot(k.x-car.x,k.y-car.y)>300);goal=l[Math.random()*l.length|0]||C["Kuala Lumpur"]}
 newGoal();
 const traffic=Array.from({length:130},(_,i)=>({r:roads[i%roads.length],t:Math.random(),d:i%2?1:-1,col:["#fff","#d33","#247","#222","#eb3"][i%5]}));
-const trees=[];
-for(let i=0;i<20000&&trees.length<3000;i++){const p={x:Math.random()*4.6*K,y:Math.random()*6*K};if(g.isPointInPath(land,p.x,p.y)&&roads.every(r=>segDist(p,r)>60))trees.push(p)}
-for(let i=0;i<30000&&trees.length<5500;i++){const p={x:(9.8+Math.random()*9.7)*K,y:Math.random()*6.1*K};if(g.isPointInPath(land,p.x,p.y)&&roads.every(r=>segDist(p,r)>60))trees.push(p)}
+const trees=Array.from({length:1600},()=>({x:1e7,y:1e7}));
 const keys={},map={ArrowUp:"u",w:"u",ArrowDown:"d",s:"d",ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r"," ":"h"};
 for(const ev of["keydown","keyup"])addEventListener(ev,e=>{const k=map[e.key.length>1?e.key:e.key.toLowerCase()];if(k){keys[k]=ev=="keydown";e.preventDefault()}});
 document.querySelectorAll(".pad button").forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[k]=true};b.onpointerup=b.onpointercancel=()=>keys[k]=false;b.oncontextmenu=e=>e.preventDefault()});
@@ -193,7 +187,7 @@ const amb=new THREE.HemisphereLight("#b9a8ff","#4a3428",.7);scene.add(amb);
 const flat=col=>new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide}),lit=col=>new THREE.MeshLambertMaterial({color:col});
 function add(geo,mat,x,y,z,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m}
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-add(new THREE.PlaneGeometry(120000,120000).rotateX(-Math.PI/2),flat(sea),20000,-6,7000);
+add(new THREE.PlaneGeometry(600000,600000).rotateX(-Math.PI/2),flat(sea),20000,-6,7000);
 const shape=[coast,borneo].map(c=>new THREE.Shape(c.map(p=>new THREE.Vector2(p.x,p.y))));
 add(new THREE.ShapeGeometry(shape).rotateX(Math.PI/2),flat(green),0,0,0);
 const asphalt=flat("#4b4f55"),white=flat("#eee"),yellow=flat("#f4c430");
@@ -201,10 +195,10 @@ for(const[a,b]of roads){
  const dx=b.x-a.x,dz=b.y-a.y,len=Math.hypot(dx,dz),ry=-Math.atan2(dz,dx),x=(a.x+b.x)/2,z=(a.y+b.y)/2;
  add(box(len,1,76),white,x,.5,z).rotation.y=ry;
  add(box(len,1,68),asphalt,x,1.5,z).rotation.y=ry;
- for(let d=20;d<len-10;d+=44)add(box(20,.5,3),yellow,a.x+dx*d/len,2.4,a.y+dz*d/len).rotation.y=ry;
+ for(let d=20;d<len-10;d+=44)dashes.push([a.x+dx*d/len,2.4,a.y+dz*d/len,ry,20,3,"#f4c430"]);
 }
 Object.values(C).forEach(k=>{add(new THREE.CircleGeometry(40,24).rotateX(-Math.PI/2),asphalt,k.x,2.2,k.y)});
-function instances(geo,col,y){const m=new THREE.InstancedMesh(geo,lit(col),trees.length),o=new THREE.Object3D();trees.forEach((t,i)=>{o.position.set(t.x,y,t.y);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;scene.add(m)}
+function instances(geo,col,y){const m=new THREE.InstancedMesh(geo,lit(col),trees.length),o=new THREE.Object3D();trees.forEach((t,i)=>{o.position.set(t.x,y,t.y);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;scene.add(m);treeMeshes.push({m,y})}
 instances(new THREE.CylinderGeometry(2,3,28,5),"#7a5a34",14);
 instances(new THREE.ConeGeometry(20,14,7),"#2f7d32",32);
 function label(text,bg,fg){const cv=document.createElement("canvas");cv.width=512;cv.height=96;const x=cv.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,512,96);x.strokeStyle=fg;x.lineWidth=6;x.strokeRect(8,8,496,80);x.fillStyle=fg;x.font="700 46px 'Overpass',sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(text,256,50);const tx=new THREE.CanvasTexture(cv);return tx}
@@ -236,7 +230,7 @@ let flight=null,alt=0,here=null;
 $("fly").onclick=()=>{const b=$("board");b.hidden=!b.hidden;b.innerHTML="";if(!here)return;for(const to of airports)if(to!==here){const x=document.createElement("button");x.textContent=to.n;x.onclick=()=>{flight={to};seatView=true;lookX=lookY=0;b.hidden=true;car.v=0;car.a=Math.atan2(to.y-car.y,to.x-car.x);body.visible=false;plane.visible=true;say("Flying to "+to.n+". Steer with left and right.")};b.append(x)}};
 function fly(dt){const to=flight.to,d=Math.hypot(to.x-car.x,to.y-car.y),want=Math.atan2(to.y-car.y,to.x-car.x),turn=(keys.r?1:0)-(keys.l?1:0),diff=Math.atan2(Math.sin(want-car.a),Math.cos(want-car.a));
  car.a+=turn?turn*1.2*dt:diff*Math.min(1,(d<2000?5:1)*dt);
- car.v=Math.min(car.v+700*dt,Math.min(2600,300+d));car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
+ car.v=Math.min(car.v+2200*dt,Math.min(7000,300+d*1.6));car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
  alt+=(Math.min(340,d*.2)-alt)*Math.min(1,dt*1.5);
  if(d<150){car.x=to.x;car.y=to.y;car.v=0;alt=0;flight=null;body.visible=true;plane.visible=false;newGoal();chime();say("Welcome to "+to.n+".")}
  if((msgT-=dt)<0)$("msg").hidden=true}
@@ -298,7 +292,7 @@ const speckle=(n,cols,w,h)=>x=>{for(let i=0;i<n;i++){x.fillStyle=cols[i%cols.len
 const turf=speckle(2600,["#fff","#b9c9a8","#98ac86","#dfe8c8"],3,7);
 const grassTex=texture("#ccd8bc",turf,1/220),hillTex=texture("#ccd8bc",turf,5,3);
 const roadTex=texture("#d0d0d0",speckle(3500,["#fff","#999","#bbb","#e8e8e8"],2,2));
-const seaTex=texture("#cfe0ea",x=>{x.strokeStyle="#fff";x.lineWidth=3;for(let i=0;i<60;i++){const a=Math.random()*230,b=Math.random()*250;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+12,b-7,a+26,b);x.stroke()}},480);
+const seaTex=texture("#cfe0ea",x=>{x.strokeStyle="#fff";x.lineWidth=3;for(let i=0;i<60;i++){const a=Math.random()*230,b=Math.random()*250;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+12,b-7,a+26,b);x.stroke()}},2400);
 const wallTex=texture("#f2ede4",x=>{speckle(600,["#ddd6ca","#fff"],4,3)(x);for(let i=20;i<256;i+=60)for(let j=20;j<250;j+=62){x.fillStyle="#fff";x.fillRect(i-3,j-3,34,42);x.fillStyle="#35506b";x.fillRect(i,j,28,36);x.fillStyle="#9cc4e0";x.fillRect(i+3,j+3,9,30)}});
 const tileTex=texture("#e8e0dc",x=>{x.strokeStyle="#8a7a74";x.lineWidth=3;for(let j=0;j<256;j+=21)for(let i=(j/21%2)*16;i<270;i+=32){x.beginPath();x.arc(i,j,16,0,Math.PI);x.stroke()}},4,2);
 scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const geo=o.geometry,q=geo.parameters||{},m=o.material;let map;
@@ -450,7 +444,7 @@ const mts=[],lights=[],flyovers=[],ports=[],glow=c9=>new THREE.MeshBasicMaterial
 const strip=(a,b,from,to,w,off,mat,y)=>{const len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,mid=(from+to)/2,m=add(box(to-from,1,w),mat,a.x+ux*mid-uy*off,y,a.y+uy*mid+ux*off);m.rotation.y=-Math.atan2(uy,ux);return m};
 // highway and toll plazas
 const median=lit("#3f8f3a"),tolls=[];
-roads.slice(0,7).forEach(([a,b],i)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<800)return;strip(a,b,320,len-320,124,0,asphalt,1.7);strip(a,b,320,len-320,5,0,median,3);for(const o of[-60,60])strip(a,b,320,len-320,2,o,white,2.6);for(let d=330;d<len-340;d+=60)for(const o of[-32,32])strip(a,b,d,d+26,2,o,white,2.6);
+roads.slice(0,7).forEach(([a,b],i)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<800)return;strip(a,b,320,len-320,124,0,asphalt,1.7);strip(a,b,320,len-320,5,0,median,3);for(const o of[-60,60])strip(a,b,320,len-320,2,o,white,2.6);for(let d=330;d<len-340;d+=60)for(const o of[-32,32]){const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,m=d+13;dashes.push([a.x+ux*m-uy*o,2.6,a.y+uy*m+ux*o,-Math.atan2(uy,ux),26,2,"#ffffff"])}
  if(i==2||i==3){const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,x=a.x+ux*len/2,y=a.y+uy*len/2;tolls.push({x,y,ux,uy,side:0});for(const o of[-66,66])add(box(10,46,10),lit("#d9d9d9"),x-uy*o,23,y+ux*o);const roof=add(box(30,8,150),lit("#00684a"),x,50,y);roof.rotation.y=-Math.atan2(uy,ux);const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:label("Toll RM 2","#00684a","#fff")}));sg.scale.set(90,17,1);sg.position.set(x,66,y);scene.add(sg)}});
 // flyovers
 roads.forEach(([a,b],i)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);if(i<7||len<2000||flyovers.length>=4)return;const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,x=a.x+ux*len/2,y=a.y+uy*len/2,an=Math.atan2(uy,ux);flyovers.push({x,y,ux,uy,an});
@@ -481,7 +475,7 @@ add(box(60,10,24),lit("#c8102e"),0,4,0,boatM);add(cone(12,22,4).rotateZ(-Math.PI
 let boat=false,dock=null;
 $("boat").onclick=()=>{wake();if(!dock)return;car.v=0;car.slip=0;car.h=0;if(boat){boat=false;car.x=dock.x-Math.cos(dock.an)*30;car.y=dock.y-Math.sin(dock.an)*30;if(east(goal)!=east(car))newGoal();say("Ashore at "+dock.name+".")}else{boat=true;car.x=dock.sx;car.y=dock.sy;car.a=dock.an;say("Sail to any port, then tap Leave boat.")}};
 function sail(dt){car.st+=(((keys.r?1:0)-(keys.l?1:0))-car.st)*Math.min(1,dt*3);car.a+=car.st*1.5*dt*Math.max(.3,Math.min(1,car.v/200));
- if(keys.u)car.v+=350*dt;if(keys.d)car.v-=300*dt;car.v=Math.max(-100,Math.min(1100,car.v*(1-.25*dt)));
+ if(keys.u)car.v+=900*dt;if(keys.d)car.v-=700*dt;car.v=Math.max(-100,Math.min(3200,car.v*(1-.25*dt)));
  const x=car.x+Math.cos(car.a)*car.v*dt,y=car.y+Math.sin(car.a)*car.v*dt,lead=Math.sign(car.v)*40;
  if(g.isPointInPath(land,x+Math.cos(car.a)*lead,y+Math.sin(car.a)*lead)){car.v*=-.3;say("Shallow water. Turn away from land.")}else{car.x=x;car.y=y}
  if(engine)engine.frequency.value=45+Math.abs(car.v)*.08;if((msgT-=dt)<0)$("msg").hidden=true}
@@ -558,7 +552,7 @@ function friends(dt){if(!net){$("say").textContent="Multiplayer";return}
   if(!o){const n=++joined,col=paint[(n-1)%8],g2=new THREE.Group(),name=new THREE.Sprite(new THREE.SpriteMaterial({map:label("Player "+n,"#111","#fff")})),talk2=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(chat[0]),depthTest:false}));name.scale.set(48,9,1);name.position.y=40;talk2.scale.set(48,20,1);talk2.position.y=56;talk2.visible=false;scene.add(g2);g2.add(name,talk2);
    o={g2,name,talk2,col,n,k:-1,m:-1,x:d.x,y:d.y,s:d.s,until:0};others.set(q.peer,o);say("Player "+n+" joined.")}
   const k=Math.abs(d.k|0)%kinds.length;if(k!==o.k||d.m!==o.m){if(o.body)o.g2.remove(o.body);o.k=k;o.m=d.m;if(d.m==2)o.body=jet();else{o.body=makeCar(o.col,k);if(d.m==1)add(box(60,8,26),lit("#c8102e"),0,2,0,o.body)}o.g2.add(o.body)}
-  if(Math.hypot(d.x-o.x,d.y-o.y)>600){o.x=d.x;o.y=d.y}o.x+=(d.x-o.x)*.25;o.y+=(d.y-o.y)*.25;o.g2.position.set(o.x,d.h,o.y);o.body.rotation.y=-d.a;o.g2.visible=!d.i;
+  if(Math.hypot(d.x-o.x,d.y-o.y)>2000){o.x=d.x;o.y=d.y}o.x+=(d.x-o.x)*.25;o.y+=(d.y-o.y)*.25;o.g2.position.set(o.x,d.h,o.y);o.body.rotation.y=-d.a;o.g2.visible=!d.i;
   if(d.s!==o.s){o.s=d.s;o.talk2.material.map=bubbleTex(chat[Math.abs(d.w|0)%chat.length]);o.until=performance.now()+4000}o.talk2.visible=performance.now()<o.until}
  for(const[id,o]of others)if(!here.has(id)){scene.remove(o.g2);others.delete(id);say("Player "+o.n+" left.")}
  $("say").textContent="Say hi ("+(others.size+1)+" online)"}
@@ -676,8 +670,8 @@ $("bus").onclick=()=>{if(!here2)return;wake();const from=here2.mt?"Kuala Lumpur"
 function takeBus(n){if(!here2)return closePhone();if(money<10){closePhone();return say("A ticket costs RM 10.")}money-=10;track("Bus ticket");const hill2=mts.find(m=>m.n==n),from=here2.mt?"Kuala Lumpur":here2.city,prev=linked(C[from]),path=[];for(let k=hill2?C["Kuala Lumpur"]:C[n];k;k=prev.get(k))path.unshift(k);
  if(hill2)path.push(...hill2.route.slice(1));if(here2.mt)path.splice(0,0,...here2.mt.route.slice().reverse().slice(0,-1));
  ride={path,i:1,seat:true,to:n};car.x=path[0].x;car.y=path[0].y;car.a=Math.atan2(path[1].y-car.y,path[1].x-car.x);car.st=car.slip=0;lookX=lookY=0;closePhone();say("Bus to "+n+". Swipe to look around.")}
-function travel(dt){const to=ride.path[ride.i],dx=to.x-car.x,dy=to.y-car.y,d=Math.hypot(dx,dy),step=Math.min(d,(ride.rail?800:420)*dt);
- car.a+=Math.atan2(Math.sin(Math.atan2(dy,dx)-car.a),Math.cos(Math.atan2(dy,dx)-car.a))*Math.min(1,dt*3);car.v=ride.rail?800:420;if(d>0){car.x+=dx/d*step;car.y+=dy/d*step}car.h=ride.rail?74:liftAt(car,car.a,99);
+function travel(dt){const to=ride.path[ride.i],dx=to.x-car.x,dy=to.y-car.y,d=Math.hypot(dx,dy),step=Math.min(d,(ride.rail?2000:1100)*dt);
+ car.a+=Math.atan2(Math.sin(Math.atan2(dy,dx)-car.a),Math.cos(Math.atan2(dy,dx)-car.a))*Math.min(1,dt*3);car.v=ride.rail?2000:1100;if(d>0){car.x+=dx/d*step;car.y+=dy/d*step}car.h=ride.rail?74:liftAt(car,car.a,99);
  if(d-step<1&&++ride.i>=ride.path.length){const n=ride.to,by=ride.rail||"bus";ride=null;car.v=0;lookX=lookY=0;say("Arrived in "+n+" by "+by+". Your car was sent along.");chime()}
  if((msgT-=dt)<0)$("msg").hidden=true}
 function busLife(){here2=ride||room||flight||boat?null:stops.find(o=>Math.hypot(o.x-car.x,o.y-car.y)<(o.name=="TBS"?190:110))||null;
@@ -688,7 +682,7 @@ function busLife(){here2=ride||room||flight||boat?null:stops.find(o=>Math.hypot(
   cam.near=1;cam.fov=72;cam.updateProjectionMatrix();cam.position.set(px,24+h,pz);cam.lookAt(tx,19+h,tz);arrow.position.set(0,-500,0)}}
 // Kuala Lumpur landmarks, placed in roughly their real directions from each other (spread out to fit)
 const landmarks=[],KL=C["Kuala Lumpur"],wm=lit("#f6f1e4");
-function place(name,lon,lat,r,make,at){const want=at||{x:KL.x+(lon-101.69)*K*15,y:KL.y-(lat-3.14)*K*15},p=spot(want,0,r);if(!p)return;solids.push({x:p.x,y:p.y,r,info:name});landmarks.push({...p,name});add(box(r*1.7,1,r*1.7),lit("#cfc8b8"),p.x,.7,p.y);make(p.x,p.y);sign(name,p.x,(make.h||90),p.y+r*.8,"#5a2a12")}
+function place(name,lon,lat,r,make,at){const want=at||{x:KL.x+(lon-101.69)*K*6,y:KL.y-(lat-3.14)*K*6},p=spot(want,0,r);if(!p)return;solids.push({x:p.x,y:p.y,r,info:name});landmarks.push({...p,name});add(box(r*1.7,1,r*1.7),lit("#cfc8b8"),p.x,.7,p.y);make(p.x,p.y);sign(name,p.x,(make.h||90),p.y+r*.8,"#5a2a12")}
 const dm=(x,y,z,r,col)=>add(dome(r),lit(col),x,y,z);
 const viDoor=doors.find(d=>d.name=="Victoria Institution")||KL;
 place("Merdeka 118",0,0,55,(x,z)=>{const glass=lit("#5f8fb8");[[46,38,90],[38,30,90],[30,20,80],[20,8,60]].reduce((h,[lo,hi,t],i)=>{add(new THREE.CylinderGeometry(hi,lo,t,6).rotateY(i*.35),glass,x,h+t/2,z);add(new THREE.CylinderGeometry(hi+1,hi+1,3,6).rotateY(i*.35),wm,x,h+t,z);return h+t},0);add(cone(5,110,6),wm,x,375,z)},{x:viDoor.x-150,y:viDoor.y});
@@ -705,7 +699,7 @@ place("Istana Negara",101.668,3.151,85,(x,z)=>{add(box(150,30,50),wm,x,15,z);add
 for(const k of Object.values(C))for(let n=0;n<2;n++){const p=spot(k,200,34);if(!p)continue;const h=90+((k.x+n*37)|0)%5*14,col=lit(["#e9dcc3","#c9dbe6","#e7c4b6","#d5e3cb"][(n+k.n.length)%4]);solids.push({...p,r:34,info:"Apartments in "+k.n});add(box(54,h,30),col,p.x,h/2,p.y);for(let y=14;y<h;y+=14){add(box(58,2,36),wm,p.x,y,p.y);for(let i=-18;i<=18;i+=12)add(box(6,7,1),glow("#4a6a86"),p.x+i,y+6,p.y+15.6)}add(box(16,10,16),col,p.x,h+5,p.y)}
 // hill ranges roughly where Malaysia's mountains are
 const ranges=[[[101,6],[101.2,5.3],[101.4,4.5],[101.65,3.8],[101.95,3.1],[102.15,2.7]],[[100.8,5.5],[100.85,4.9]],[[102.3,4.7],[101.95,3.9]],[[102.6,2.38],[102.63,2.36]],[[115.7,4.9],[116,5.4],[116.3,5.85],[116.7,6.4]],[[110.1,1.25],[111,1.3],[112.2,1.75],[113.4,1.6],[114.6,2.4],[115.2,3.4],[115.55,4.1]]],jungle=["#2f6b3a","#3d7f45","#285c36"].map(lit);
-let hills=0;for(const line3 of ranges){const pts=line3.map(a=>P(...a));for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/150)||1;for(let j=0;j<n;j++)for(const side of[-1,1]){const r=70+Math.random()*90,p={x:a.x+(b.x-a.x)*j/n+side*Math.random()*220,y:a.y+(b.y-a.y)*j/n+Math.random()*120-60};
+let hills=0;for(const line3 of ranges){const pts=line3.map(a=>P(...a));for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/340)||1;for(let j=0;j<n;j++)for(const side of[-1,1]){const r=70+Math.random()*90,p={x:a.x+(b.x-a.x)*j/n+side*Math.random()*220,y:a.y+(b.y-a.y)*j/n+Math.random()*120-60};
  if(!open(p,r+20)||Object.values(C).some(k=>Math.hypot(k.x-p.x,k.y-p.y)<950))continue;add(new THREE.SphereGeometry(r,9,6,0,Math.PI*2,0,Math.PI/2),jungle[hills++%3],p.x,0,p.y).scale.y=.6+Math.random()*.9;solids.push({...p,r:r*.9,info:"Hills"})}}}
 // robbery and police chase
 let heist=null,nextHeist=25;
@@ -912,7 +906,7 @@ const penEdges=roads.filter(([a,b])=>inPen(a)&&inPen(b)),extra=roads.filter(([a,
 const metro={KTM:{col:"#1d4f91",edges:[...penEdges,...extra],off:-13},LRT:{col:"#c8102e",edges:penEdges,off:0},MRT:{col:"#0a8a4a",edges:penEdges,off:13}};
 for(const[a,b]of metro.KTM.edges){const len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,ry=-Math.atan2(uy,ux),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,intl=!penEdges.some(e=>e[0]===a&&e[1]===b);
  add(box(len,3,42),lit("#c9c6bd"),mx,70,my).rotation.y=ry;for(const L of intl?[metro.KTM]:Object.values(metro))add(box(len,2,5),glow(L.col),mx-uy*L.off,73,my+ux*L.off).rotation.y=ry;
- for(let d=160;d<len-100;d+=260)add(box(7,70,7),lit("#aaa59a"),a.x+ux*d,35,a.y+uy*d)}
+ for(let d=160;d<len-100;d+=650)add(box(7,70,7),lit("#aaa59a"),a.x+ux*d,35,a.y+uy*d)}
 const halts=[];for(const k of new Set(metro.KTM.edges.flat())){const p=spot(k,110,40);if(!p)continue;halts.push({...p,k,city:k.n});solids.push({x:p.x,y:p.y,r:36,info:k.n+" station"});
  add(box(76,26,32),lit("#f1ede4"),p.x,13,p.y);add(box(88,5,42),lit("#3b4a5c"),p.x,30,p.y);add(box(16,18,1),glow("#35506b"),p.x,9,p.y+16.5);Object.values(metro).forEach((L,i)=>add(box(16,6,1),glow(L.col),p.x-22+i*22,21,p.y+16.5));sign(k.n+" station",p.x,48,p.y,"#14532d")}
 let atStation=null;
@@ -926,7 +920,15 @@ function train(v){if(!atStation)return closePhone();const[line,to]=v.split("|"),
 const trains={};for(const[n,L]of Object.entries(metro)){const g6=new THREE.Group();me.add(g6);g6.visible=false;for(let i=0;i<4;i++){add(box(66,22,28),lit("#f4f4f4"),-i*70,15,0,g6);add(box(67,5,29),lit(L.col),-i*70,10,0,g6);add(box(58,8,29),lit("#35506b"),-i*70,20,0,g6)}trains[n]=g6}
 function railLife(){atStation=ride||room||flight||boat?null:halts.find(o=>Math.hypot(o.x-car.x,o.y-car.y)<120)||null;$("train").hidden=!atStation||paused;
  for(const n in trains)trains[n].visible=!!ride&&ride.rail===n&&!ride.seat;if(ride&&ride.rail){busOut.visible=false;$("bus").hidden=true}}
+// lane markings, roadside trees and traffic that stay around you on the big map
+{const m=new THREE.InstancedMesh(box(1,.5,1),new THREE.MeshBasicMaterial({color:"#ffffff"}),dashes.length),o=new THREE.Object3D(),col=new THREE.Color();dashes.forEach(([x,y,z,ry,w,d,c18],i)=>{o.position.set(x,y,z);o.rotation.y=ry;o.scale.set(w,1,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c18))});m.frustumCulled=false;scene.add(m)}
+const wander=trees.map(()=>({x:Math.random()*4200,z:Math.random()*4200,px:null,pz:null})),dum=new THREE.Object3D();let cursor=0,trafficAt=0;
+function follow(dt){let changed=false,budget=250;for(let n=0;n<wander.length&&budget>0;n++){const i=cursor=(cursor+1)%wander.length,t=wander[i],x=t.x+Math.round((car.x-t.x)/4200)*4200,z=t.z+Math.round((car.y-t.z)/4200)*4200;if(x===t.px&&z===t.pz)continue;budget--;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(r=>segDist(p,r)>95)&&riverDist(p)>60&&solids.every(q=>Math.hypot(q.x-x,q.y-z)>q.r+20)&&groundAt(p)==0;
+  for(const{m,y}of treeMeshes){dum.position.set(x,y,z);dum.scale.setScalar(ok?1:0);dum.updateMatrix();m.setMatrixAt(i,dum.matrix)}changed=true}
+ if(changed)for(const{m}of treeMeshes)m.instanceMatrix.needsUpdate=true;
+ if((trafficAt-=dt)<0&&!room&&!flight){trafficAt=.6;const near8=roads.filter(r=>segDist(car,r)<1200);if(near8.length){let moved=0;for(const t of traffic){if(moved>=6)break;if(t.x!==undefined&&Math.hypot(t.x-car.x,t.y-car.y)<3000)continue;const r=near8[Math.random()*near8.length|0],[a,b]=r,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),at=((car.x-a.x)*dx+(car.y-a.y)*dy)/len+(Math.random()<.5?-1:1)*(600+Math.random()*1800);if(at<0||at>len)continue;t.r=r;t.t=at/len;moved++}}}}
 function world(){
+ follow(.016);
  festivals(.016);money2();
  if(!paused)nature(.016);
  if(!paused)crime(.016);
