@@ -40,7 +40,7 @@ canvas#c{touch-action:none}
 #board{left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;width:260px;text-align:center}
 #board button{margin:3px;padding:8px;font:700 14px Overpass,sans-serif}
 #enter,#act{left:50%;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}
-#enter{bottom:290px}#bus{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #bus{bottom:268px}#boat{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #boat{bottom:268px}#match{left:50%;bottom:345px;transform:translateX(-50%);z-index:1;width:max-content;color:var(--ink);font:700 16px Overpass,sans-serif}#act{bottom:100px}
+#enter{bottom:290px}#fish{right:8px;bottom:104px;z-index:1;color:var(--ink);font:700 16px Overpass,sans-serif}#relic{left:50%;bottom:455px;transform:translateX(-50%);z-index:1;width:max-content;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #relic{bottom:224px}#bus{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #bus{bottom:268px}#boat{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #boat{bottom:268px}#match{left:50%;bottom:345px;transform:translateX(-50%);z-index:1;width:max-content;color:var(--ink);font:700 16px Overpass,sans-serif}#act{bottom:100px}
 #ph{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:250px;height:440px;max-height:90%;overflow:auto;background:#fff;color:#14202b;border:10px solid #111;border-radius:28px;padding:10px;box-sizing:border-box;text-align:center}
 #ph button{margin:4px;padding:10px;min-width:96px;border:0;border-radius:10px;background:#00684a;color:#fff;font:700 14px Overpass,sans-serif}
 #ph li{text-align:left;font-size:13px}
@@ -79,7 +79,7 @@ canvas#c{touch-action:none}
 <button id="fly" class="sign" hidden>Board a plane</button><div id="board" class="sign" hidden></div>
 <button id="buy" class="sign" hidden></button>
 <div id="ph" hidden></div><input type="file" id="songs" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
-<button id="boat" class="sign" hidden></button><button id="bus" class="sign" hidden></button><button id="match" class="sign" hidden>Play a penalty shootout</button><button id="enter" class="sign" hidden></button><button id="act" class="sign" hidden></button>
+<button id="boat" class="sign" hidden></button><button id="bus" class="sign" hidden></button><button id="fish" class="sign" hidden></button><button id="relic" class="sign" hidden>Tune the old radio</button><button id="match" class="sign" hidden>Play a penalty shootout</button><button id="enter" class="sign" hidden></button><button id="act" class="sign" hidden></button>
 <button id="more" aria-label="All controls">☰</button>
 <div id="extra"><button id="addsong">Add songs</button><button id="turn">Landscape</button><button id="phone">Phone</button><button id="open">Menu</button><button id="view">Inside view</button><button id="fm">Radio: off</button><button id="cine">Cinema</button><button id="say">Multiplayer</button><button id="swap">Change car</button><button id="horn">Horn</button><button id="mute">Sound on</button></div>
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left">◀</button><button data-k="r" aria-label="Steer right">▶</button><button data-k="h" aria-label="Handbrake" style="font-size:14px">Drift</button></div>
@@ -91,6 +91,7 @@ const K=2200, P=(lon,lat)=>({x:(lon-99.8)*K,y:(7-lat)*K});
 const coast=[[100.17,6.7],[100.3,6.2],[100.34,5.4],[100.4,5],[100.6,4.7],[100.62,4.2],[101,3.6],[101.3,3],[101.35,2.8],[101.8,2.5],[102.25,2.17],[103,1.6],[103.52,1.27],[103.75,1.45],[104.28,1.37],[104.15,1.75],[103.85,2.45],[103.45,2.9],[103.4,3.85],[103.47,4.75],[103.15,5.35],[102.45,6],[102.1,6.25],[101.8,5.75],[101.15,5.65],[101,6.25],[100.6,6.45]].map(a=>P(...a));
 const borneo=[[109.65,2.05],[110.35,1.72],[111.1,1.9],[111.4,2.7],[112.2,2.9],[113,3.25],[113.6,3.9],[114,4.6],[115.1,4.95],[116.05,6.1],[116.75,7],[117.7,6.5],[117.6,6],[118.1,5.95],[119.25,5.2],[118.3,4.95],[118.7,4.5],[117.9,4.15],[116.5,4.35],[115.8,4.1],[115.5,3],[114.5,1.5],[112.2,1.5],[111.5,1],[110.6,.9],[109.65,1.6]].map(a=>P(...a));
 const east=o=>o.x>15000,C={};
+const rivers=[["Sungai Perak",[101.35,5.4],[101,4.9],[100.95,4.2],[100.75,3.9]],["Sungai Pahang",[102.45,4],[102.4,3.45],[102.9,3.5],[103.43,3.53]],["Sungai Kelantan",[102.12,5.2],[102.14,5.7],[102.2,6.18]],["Sungai Klang",[101.82,3.3],[101.55,3.02],[101.33,3]],["Sungai Kinabatangan",[116.9,5.2],[117.8,5.45],[118.65,5.55]],["Sungai Rajang",[113.6,2],[112.4,2.05],[111.45,2.7]]].map(([name,...pts])=>({name,pts:pts.map(a=>P(...a))}));
 [["Kangar",100.2,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Penang",100.39,5.4,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
 const roads=[];
 ["Kangar,Alor Setar,Penang,Ipoh,Kuala Lumpur,Seremban,Melaka,Johor Bahru,Mersing,Kuantan,Kuala Terengganu,Kota Bharu,Gua Musang,Kuala Lumpur,Kuantan","Penang,Gerik,Kota Bharu","Kuching,Sibu,Bintulu,Miri,Kota Kinabalu,Kundasang,Sandakan,Tawau"].forEach(s=>{const a=s.split(",");for(let i=1;i<a.length;i++)roads.push([C[a[i-1]],C[a[i]]])});
@@ -152,6 +153,7 @@ function update(dt){
  if(walkers.some(p=>gap(n,p)<4&&gap(n,p)<gap(car,p))){car.v=0;n.x=car.x;n.y=car.y;say("Give way to people crossing.")}
  const wall=solids.find(o=>gap(n,o)<o.r*.7&&gap(n,o)<gap(car,o));
  if(car.h>8&&!liftAt(n,car.a,car.h)){car.v*=.8;car.slip=0;n.x=car.x;n.y=car.y}
+ if(riverDist(n)<36&&riverDist(n)<riverDist(car)&&!roads.some(r=>segDist(n,r)<44)){car.v*=-.3;car.slip=0;n.x=car.x;n.y=car.y;say("Splash! Cross the river at a bridge.")}
  if(wall){impact();car.v*=-.3;car.slip=0;say(wall.info);crash()}else if(g.isPointInPath(land,n.x,n.y)||roads.some(r=>segDist(n,r)<38)){car.x=n.x;car.y=n.y}else{car.v*=-.3;car.slip=0;say("That's the sea. Turn back!")}
  for(const t of traffic){
   const[a,b]=t.r,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
@@ -194,7 +196,7 @@ function label(text,bg,fg){const cv=document.createElement("canvas");cv.width=51
 const signs=Object.values(C).map(k=>{const s=new THREE.Sprite(new THREE.SpriteMaterial());s.userData={k,off:label(k.n,"#00684a","#fff"),on:label(k.n,"#f4c430","#111")};s.scale.set(190,36,1);s.position.set(k.x,75,k.y);scene.add(s);return s});
 const solids=[],picks=[];
 function spot(k,from,r){spot.grid||(spot.grid=[...Array(361).keys()].map(n=>[(n%19-9)*100+50,((n/19|0)-9)*100+50]).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)));
- for(const[i,j]of spot.grid){const p={x:k.x+i,y:k.y+j},d=Math.hypot(i,j);if(d>=from&&d<=900&&g.isPointInPath(land,p.x,p.y)&&roads.every(o=>segDist(p,o)>r+42)&&solids.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>o.r+r+8))return p}}
+ for(const[i,j]of spot.grid){const p={x:k.x+i,y:k.y+j},d=Math.hypot(i,j);if(d>=from&&d<=900&&g.isPointInPath(land,p.x,p.y)&&roads.every(o=>segDist(p,o)>r+42)&&riverDist(p)>r+40&&solids.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>o.r+r+8))return p}}
 function building(city,r,info,make){const p=spot(C[city],110,r);if(!p)return;const m=new THREE.Group();m.position.set(p.x,0,p.y);scene.add(m);add(box(86,1,86),lit('#c9c2b4'),p.x,.6,p.y);make(m);m.userData={info,hop:0};solids.push({...p,r,info});picks.push(m)}
 const cyl=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n),cone=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n),dome=r=>new THREE.SphereGeometry(r,16,8,0,Math.PI*2,0,Math.PI/2);
 const block=(m,w,h,d,col,x=0,z=0)=>{add(box(w,h,d),lit(col),x,h/2,z,m);for(let y=14;y<h-6;y+=16)add(box(w+1,5,d+1),new THREE.MeshBasicMaterial({color:"#ffd27a"}),x,y,z,m)};
@@ -250,7 +252,7 @@ function climate(dt){if(auto&&(nextWx-=dt)<0){const order=["Sunny","Sunset","Nig
 for(const b of $("wx").children)b.onclick=()=>weather(b.textContent);weather("Auto");
 function menu(on){paused=on;$("menu").hidden=!on;$("gohome").hidden=!home;if(vol)vol.gain.value=on?0:.02;for(const k in keys)keys[k]=false}
 $("open").onclick=()=>menu(true);$("play").onclick=()=>{wake();menu(false);$("play").textContent="Resume"};
-$("gohome").onclick=()=>{if(boat||ride){say("Finish your trip first.");return menu(false)}const h=houses.find(h=>h.n==home);if(h&&east(h)!=east(car)){say("Your house is across the sea. Fly there first.")}else if(h){const k=C[home];car.x=k.x;car.y=k.y;car.v=0;say("Welcome home to "+home+".")}menu(false)};
+$("gohome").onclick=()=>{if(room&&room.type=="War"){say("Finish the story to get home.");return menu(false)}if(boat||ride){say("Finish your trip first.");return menu(false)}const h=houses.find(h=>h.n==home);if(h&&east(h)!=east(car)){say("Your house is across the sea. Fly there first.")}else if(h){const k=C[home];car.x=k.x;car.y=k.y;car.v=0;say("Welcome home to "+home+".")}menu(false)};
 $("buy").onclick=()=>{if(money<1000){say("Finish a trip to earn more money.");return}money-=1000;home=near.n;save();chime();say("The house in "+home+" is yours. Neighbour: Selamat datang!")};
 addEventListener("keydown",e=>{if(e.key=="Escape"||e.key.toLowerCase()=="p")menu(!paused)});
 function house(){near=houses.find(h=>Math.hypot(h.x-car.x,h.y-car.y)<150)||null;$("buy").hidden=!near||paused||!!flight;if(near)$("buy").textContent=near.n==home?"Your home":"Buy this house, RM 1,000";$("buy").disabled=!!near&&near.n==home}
@@ -323,7 +325,7 @@ let savings=0,ledger=[],lastMoney=money,room=null,spotHere=null,doorHere=null,ra
 try{const d=JSON.parse(localStorage.getItem("mrtBank"));if(d){savings=d.savings;ledger=d.ledger}}catch(e){}
 const bankSave=()=>{save();try{localStorage.setItem("mrtBank",JSON.stringify({savings,ledger}))}catch(e){}};
 const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
-function phone(app="home"){const back="<br>"+B("home","Apps");let h="";
+function phone(app="home"){if(room&&room.type=="War")return say("There are no mobile phones in 1941.");const back="<br>"+B("home","Apps");let h="";
  if(app=="home")h="<h3>My phone</h3>"+["bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
  if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet RM ${money}<br>Savings RM ${savings}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
  if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+mts.map(m=>B("go:"+m.n,m.n)).join(""))+back;
@@ -335,6 +337,7 @@ function closePhone(){$("ph").hidden=true;paused=false}
 $("phone").onclick=()=>{wake();phone()};
 $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act.split(":");
  if(k=="close")return closePhone();
+ if(k=="war")return startWar();
  if(k=="bus")return takeBus(v);
  if(k=="add"){wake();return $("songs").click()}
  if(k=="play"){wake();stopSong();track4=+v;radio=4;return phone("radio")}
@@ -366,13 +369,14 @@ const rooms={},RX=-60000;
 function enterRoom(type){room={type,x:0,z:55,a:-Math.PI/2};car.v=0;car.slip=0;say("Walk with the arrows. Head to the counter.")}
 $("enter").onclick=()=>{if(room){room=null;return}if(doorHere)enterRoom(doorHere)};
 $("act").onclick=()=>{const t=room.type;
+ if(t=="War"){const task=warTalk();if(task)task[1]();return}
  if(t=="Bank")return phone("bank");
  if(t=="School"){if(answered){qn++;answered=false}return lesson()}
  if(t=="Mamak"){if(money<5)return say("Not enough money.");money-=5;boost=30;track("Mamak");chime();say("Sedap! Your car accelerates faster for 30 seconds.")}
  if(t=="Workshop"){if(!damage)return say("Nothing to repair.");if(money<80)return say("Not enough money.");money-=80;damage=0;track("Repair");chime();say("Your car is as good as new.")}
  if(t=="Home")useHome()};
 function indoors(dt){const turn=(keys.r?1:0)-(keys.l?1:0),go=(keys.u?1:0)-(keys.d?1:0);room.a+=turn*2*dt;
- room.x=Math.max(-72,Math.min(72,room.x+Math.cos(room.a)*go*55*dt));room.z=Math.max(-72,Math.min(72,room.z+Math.sin(room.a)*go*55*dt));
+ const lim=rooms[room.type].size||72;room.x=Math.max(-lim,Math.min(lim,room.x+Math.cos(room.a)*go*55*dt));room.z=Math.max(-lim,Math.min(lim,room.z+Math.sin(room.a)*go*55*dt));
  if((msgT-=dt)<0)$("msg").hidden=true}
 const stations=["Off","Kampung FM","KL Beats","Borneo Breeze","My songs"];
 $("fm").onclick=()=>{wake();radio=(radio+1)%(songs.length?5:4);say("Radio: "+stations[radio])};
@@ -741,6 +745,7 @@ function paintMap(x,scale,ox,oy,w,h,full){x.save();x.beginPath();x.rect(ox,oy,w,
  for(const m of mts){x.fillStyle="#4a6b4f";x.beginPath();x.arc(m.x,m.y,m.R,0,7);x.fill();x.fillStyle="#6d8a66";x.beginPath();x.arc(m.x,m.y,m.R*.5,0,7);x.fill()}
  const poly=(pts,col,width,dash=[])=>{if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=width*px;x.setLineDash(dash.map(d=>d*px));x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.setLineDash([])};
  roads.forEach((r,i)=>poly(r,"#101820",i<7?8:6));roads.forEach((r,i)=>poly(r,i<7?"#ffc857":"#e8ecef",i<7?4:2.5));for(const m of mts)poly(m.route.slice(1),"#e8ecef",2);
+ for(const v of rivers)poly(v.pts,"#3fa9d6",3);
  poly(route,"#1a0530",10);poly(route,"#ff4f9a",6);poly(hop,"#ff4f9a",4,[9,8]);
  const dot=(p,col,r)=>{x.fillStyle=col;x.strokeStyle="#111";x.lineWidth=2*px;x.beginPath();x.arc(p.x,p.y,r*px,0,7);x.fill();x.stroke()};
  for(const p of ports)dot(p,"#4aa8ff",4);for(const p of airports)dot(p,"#ffffff",4);if(heist&&heist.at)dot(heist.at,"#ff2a2a",7);for(const o of others.values())dot(o,o.col,6);
@@ -759,7 +764,50 @@ big.onclick=e=>{const x=e.offsetX,y=e.offsetY;if(y<40){if(x>big.clientWidth-90)c
  if(dist2(k,at)*v.scale>40)return;goal=k;planRoute();drawBig();say("GPS set to "+k.n+".")};
 addEventListener("resize",()=>{if(!big.hidden)setTimeout(drawBig,50)});
 function drawHud(){if((routeAt-=.016)<0){routeAt=.3;planRoute()}if(route.length)route[0]=car;else if(hop.length)hop[0]=car;mm.setTransform(1,0,0,1,0,0);paintMap(mm,300/(flight||boat?9000:2200),0,0,300,300,false)(car.x,car.y)}
+// rivers, wildlife, fishing
+const water=flat("#2f7f9e"),crocs=[],leapers=[];
+for(const v of rivers){for(let i=1;i<v.pts.length;i++){const a=v.pts[i-1],b=v.pts[i],len=Math.hypot(b.x-a.x,b.y-a.y),m=add(box(len,.6,72),water,(a.x+b.x)/2,.7,(a.y+b.y)/2);m.rotation.y=-Math.atan2(b.y-a.y,b.x-a.x);add(new THREE.CircleGeometry(36,16).rotateX(-Math.PI/2),water,b.x,1.02,b.y)
+  for(let k=0;k<2;k++){const t=.15+k*.6,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,g4=new THREE.Group(),skin=lit("#4d5a28");scene.add(g4);add(box(30,4,9),skin,0,2,0,g4);add(box(13,3,5),skin,20,2,0,g4);add(box(20,2,3),skin,-24,1.5,0,g4);for(const z of[-2.5,2.5])add(box(2,2,2),glow("#ffd000"),15,5,z,g4);crocs.push({g4,x,y,a:Math.atan2(b.y-a.y,b.x-a.x),t:Math.random()*9});
+   const fish=new THREE.Group();scene.add(fish);add(box(9,4,2),lit("#c9d4dc"),0,0,0,fish);add(cone(3,5,4).rotateZ(-Math.PI/2),lit("#c9d4dc"),-6,0,0,fish);leapers.push({g4:fish,x:x+40*(k?1:-1)*(b.x-a.x)/len,y:y+40*(k?1:-1)*(b.y-a.y)/len,t:Math.random()*5})}}
+ const mid=v.pts[1];sign(v.name,mid.x,55,mid.y,"#14617a")}
+const bob=add(new THREE.SphereGeometry(3,8,6),glow("#ff2a2a"),0,-30,0);let angling=null,warned=0;
+function waterSpot(){if(room||flight||ride||Math.abs(car.v)>25)return null;if(boat)return{kind:"sea",x:car.x+30,y:car.y+30};if(riverDist(car)<95)return{kind:"river",x:car.x,y:car.y};if(coastDist()<110)return{kind:"sea",x:car.x,y:car.y};return null}
+$("fish").onclick=()=>{wake();if(!angling){const w=waterSpot();if(!w)return;let at=w;for(let i=0;i<24;i++){const a=i*.26,p={x:car.x+Math.cos(a)*55,y:car.y+Math.sin(a)*55};if(w.kind=="river"?riverDist(p)<30:!g.isPointInPath(land,p.x,p.y)){at=p;break}}angling={kind:w.kind,x:at.x,y:at.y,wait:2+Math.random()*4,bite:0};say("Line cast. Wait for a bite...");return}
+ if(angling.bite>0){const list=angling.kind=="river"?[["Tilapia",10],["Patin",30],["Toman",45],["Ikan kelah",90],["an old boot",0]]:[["Ikan kembung",10],["Siakap",35],["Tenggiri",50],["Kerapu",80],["a plastic bag",0]],[n,rm]=list[Math.random()*5|0];money+=rm;if(rm){track("Sold "+n);chime()}say(rm?"You caught "+n+" and sold it for RM "+rm+"!":"You caught "+n+". Try again!")}else say("Too early. The fish swam off.");angling=null};
+function nature(dt){const t=performance.now()/1000;for(const o of crocs){const d=Math.hypot(o.x-car.x,o.y-car.y);o.g4.visible=d<2000;if(!o.g4.visible)continue;const k=Math.sin(t*.25+o.t)*60;o.g4.position.set(o.x+Math.cos(o.a)*k,.5,o.y+Math.sin(o.a)*k);o.g4.rotation.y=-o.a+(Math.cos(t*.25+o.t)<0?Math.PI:0);if(d<130&&!boat&&(warned-=dt)<0){warned=15;say("Careful, crocodile in the river!")}}
+ for(const o of leapers){const k=(t+o.t)%5;o.g4.visible=k<1&&Math.hypot(o.x-car.x,o.y-car.y)<1500;if(o.g4.visible){o.g4.position.set(o.x+k*16,Math.sin(k*3.14)*22,o.y);o.g4.rotation.z=(.5-k)*2}}
+ if(angling){if(waterSpot()===null){angling=null;say("You pulled in the line.")}else if(angling.bite>0){if((angling.bite-=dt)<=0){say("It got away.");angling=null}}else if((angling.wait-=dt)<=0){angling.bite=2;say("A bite! Reel in now!");tone(1400,.15);tone(1400,.15,"square",.2)}}
+ bob.visible=!!angling;if(angling)bob.position.set(angling.x,3+Math.sin(t*(angling.bite>0?20:3))*(angling.bite>0?4:1),angling.y);
+ $("fish").hidden=paused||!waterSpot();$("fish").textContent=angling?"Reel in":"Go fishing"}
+// easter egg: an old radio near the Kota Bharu shore leads back to the occupation, 1941 to 1945
+const relicAt=spot(C["Kota Bharu"],200,20)||{x:C["Kota Bharu"].x+200,y:C["Kota Bharu"].y};
+add(box(20,14,10),lit("#6b4a2a"),relicAt.x,7,relicAt.y);add(new THREE.CircleGeometry(4,12),glow("#e8d9a0"),relicAt.x-3,8,relicAt.y+5.3);add(box(1,18,1),lit("#999"),relicAt.x+7,22,relicAt.y);const spark=add(new THREE.SphereGeometry(2,6,5),glow("#ffe98a"),relicAt.x,34,relicAt.y);
+const WZ=6000,wb=(w,h,d,col,x,y,z)=>add(box(w,h,d),glow(col),RX+x,y,WZ+z);rooms.War={z:WZ,at:[0,0],text:"",size:300};
+wb(640,1,640,"#6f6a3c",0,0,0);for(const x of[-320,320])wb(2,90,640,"#24361f",x,45,0);for(const z of[-320,320])wb(640,90,2,"#2b3f24",0,45,z);
+const hut=(x,z)=>{for(const dx of[-14,14])for(const dz of[-10,10])wb(3,10,3,"#4a3a26",x+dx,5,z+dz);wb(40,22,28,"#8a6b45",x,21,z);const r=add(cone(33,20,4).rotateY(Math.PI/4),glow("#6e5a34"),RX+x,42,WZ+z);wb(9,15,1,"#2a1d10",x,18,z+14.5)};
+for(const[x,z]of[[-200,200],[-90,230],[140,210],[230,90],[-240,-230]])hut(x,z);
+for(let i=0;i<90;i++){const x=Math.random()*600-300,z=Math.random()*600-300;if(Math.hypot(x,z-250)<60)continue;wb(3,44,3,"#6a5a40",x,22,z);add(cone(14,18,6),glow(i%2?"#3f5a2c":"#4d6a33"),RX+x,48,WZ+z)}
+const goods=[[-160,120],[180,150],[40,40]].map(([x,z])=>({x,z,m:add(cone(7,14,6),glow("#d9b56a"),RX+x,8,WZ+z)}));
+const figure=(x,z,shirt,cap)=>{const g5=new THREE.Group();g5.position.set(RX+x,0,WZ+z);scene.add(g5);add(box(8,16,10),glow(shirt),0,15,0,g5);add(box(7,7,9),glow("#333022"),0,3.5,0,g5);add(new THREE.SphereGeometry(4.5,8,6),glow("#c68642"),0,27,0,g5);add(box(10,3,10),glow(cap),0,32,0,g5);return g5};
+const elder=figure(-200,170,"#e9e2cf","#222"),courier=figure(230,55,"#5b6b7a","#3a2a1a"),camp=figure(-240,-195,"#4a5a3a","#7a1f1f");
+const patrols=[{z:90,from:-220,to:220,off:0},{z:-60,from:-260,to:260,off:3},{z:-150,from:-260,to:180,off:6}].map(p=>({...p,m:figure(0,p.z,"#8a7a3a","#6a5c28")}));
+let step3=0,carried=0,before=null,warClock=0;
+const tasks=["1945 feels far away. Speak to Pak Harun by the first hut","Food is scarce. Gather tapioca","Bring the food back to Pak Harun","Collect the secret note from the courier in the east","Slip past the patrols to the resistance camp in the north-west"];
+function startWar(){before={x:car.x,y:car.y};room={type:"War",x:0,z:260,a:-Math.PI/2};step3=carried=0;goods.forEach(o=>o.m.visible=true);car.v=0;angling=null;closePhone();say("December 1941. War has reached Kota Bharu. Finish every task to get home.")}
+function warTalk(){const near5=(x,z)=>Math.hypot(room.x-x,room.z-z)<45;
+ if(step3==0&&near5(-200,170))return["Talk to Pak Harun",()=>{step3=1;say("Pak Harun: The village is hungry. Find three bundles of tapioca.")}];
+ const food=goods.find(o=>o.m.visible&&near5(o.x,o.z));if(step3==1&&food)return["Pick up tapioca",()=>{food.m.visible=false;carried++;chime();if(carried==3){step3=2;say("Enough food. Take it to Pak Harun.")}else say("Tapioca "+carried+" of 3.")}];
+ if(step3==2&&near5(-200,170))return["Give the food",()=>{step3=3;chime();say("Pak Harun: Thank you. A courier in the east has a note for the resistance.")}];
+ if(step3==3&&near5(230,55))return["Take the note",()=>{step3=4;chime();say("Courier: Take this to the camp. Stay out of sight!")}];
+ if(step3==4&&near5(-240,-195))return["Deliver the note",()=>{const back=before;room=null;car.x=back.x;car.y=back.y;money+=1000;track("Story reward");chime();say("September 1945: the occupation is over. You are home. RM 1,000 earned.")}];return null}
+$("relic").onclick=()=>{wake();$("ph").innerHTML="<h3>An old radio</h3><p>It crackles with news from 1941. This story is set during the Japanese occupation of Malaya. You can only return by finishing it.</p>"+B("war","Listen closer")+B("close","Walk away");$("ph").hidden=false;paused=true;for(const k in keys)keys[k]=false};
+function warLife(dt){spark.position.y=34+Math.sin(performance.now()/300)*3;$("relic").hidden=paused||!!room||!!flight||!!ride||boat||Math.hypot(relicAt.x-car.x,relicAt.y-car.y)>110;
+ if(!room||room.type!="War")return;c.style.filter="sepia(.75) contrast(1.05)";$("enter").hidden=true;if(!paused)warClock+=dt;
+ for(const p of patrols){const span=p.to-p.from,k=(warClock*55+p.off*90)%(span*2),x=p.from+(k<span?k:span*2-k);p.m.position.x=RX+x;if(!paused&&Math.hypot(room.x-x,room.z-p.z)<38){room.x=0;room.z=260;room.a=-Math.PI/2;tone(200,.5,"sawtooth",0,.15);say("A patrol spotted you. You slipped back to the start.")}}
+ const task=warTalk();$("act").hidden=paused||!task;if(task)$("act").textContent=task[0];
+ $("goal").innerHTML=`Malaya, 1941 to 1945<b>${tasks[step3]}${step3==1?" ("+carried+"/3)":""}</b>`}
 function world(){
+ if(!paused)nature(.016);
  if(!paused)crime(.016);
  breeze.value=performance.now()/1000*(rain.visible?2.2:1);
  jukebox();
@@ -849,6 +897,7 @@ for(const[a,b]of roads)for(const[from,to]of[[a,b],[b,a]]){
 walkers.forEach(p=>{p.arms=[-5.5,5.5].map(z=>{const a2=new THREE.Group();a2.position.set(0,19,z);p.m.add(a2);add(box(2,9,2),lit("#c68642"),0,-4.5,0,a2);return a2});p.t=Math.random()*5;p.act=null;p.line="Hello!"});
 // distance from a point to the car's rectangle, with the car at position c7
 function gap(c7,o){const[,l,w]=kinds[mine],dx=o.x-c7.x,dy=o.y-c7.y,co=Math.cos(car.a),si=Math.sin(car.a);return Math.hypot(Math.max(0,Math.abs(dx*co+dy*si)-l/2),Math.max(0,Math.abs(dy*co-dx*si)-w/2))}
+function riverDist(p){let best=1e9;for(const v of rivers)for(let i=1;i<v.pts.length;i++)best=Math.min(best,segDist(p,[v.pts[i-1],v.pts[i]]));return best}
 function walk(dt){for(const p of walkers){
  const near=Math.hypot(p.x-car.x,p.y-car.y);
  p.moving=!p.act&&!(p.cross&&Math.abs(p.s)>=40&&near<110);
@@ -879,10 +928,10 @@ function draw(){
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();heavens();homeLife();busLife();lookAround();highland();
+ world();heavens();homeLife();busLife();lookAround();highland();warLife(.016);
  ren.render(scene,cam);
  drawHud();
- $("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, RM ${money}${damage?", damage "+damage+"%":""}`;
+ if(!(room&&room.type=="War"))$("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, RM ${money}${damage?", damage "+damage+"%":""}`;
  $("speed").innerHTML=`<b>${Math.round(Math.abs(car.v)*.26)}</b>km/h<br>Limit ${limit}`;$("speed").style.background=!flight&&Math.abs(car.v)*.26>limit+5?"#b3121f":"";
 }
 let last=performance.now();
