@@ -90,12 +90,22 @@ canvas#c{touch-action:none}
 const K=2200, P=(lon,lat)=>({x:(lon-99.8)*K,y:(7-lat)*K});
 const coast=[[100.17,6.7],[100.3,6.2],[100.34,5.4],[100.4,5],[100.6,4.7],[100.62,4.2],[101,3.6],[101.3,3],[101.35,2.8],[101.8,2.5],[102.25,2.17],[103,1.6],[103.52,1.27],[103.75,1.45],[104.28,1.37],[104.15,1.75],[103.85,2.45],[103.45,2.9],[103.4,3.85],[103.47,4.75],[103.15,5.35],[102.45,6],[102.1,6.25],[101.8,5.75],[101.15,5.65],[101,6.25],[100.6,6.45]].map(a=>P(...a));
 const borneo=[[109.65,2.05],[110.35,1.72],[111.1,1.9],[111.4,2.7],[112.2,2.9],[113,3.25],[113.6,3.9],[114,4.6],[115.1,4.95],[116.05,6.1],[116.75,7],[117.7,6.5],[117.6,6],[118.1,5.95],[119.25,5.2],[118.3,4.95],[118.7,4.5],[117.9,4.15],[116.5,4.35],[115.8,4.1],[115.5,3],[114.5,1.5],[112.2,1.5],[111.5,1],[110.6,.9],[109.65,1.6]].map(a=>P(...a));
-const east=o=>o.x>15000,C={};
+const shapeOf=pts=>pts.map(a=>P(...a));
+const thai=shapeOf([[100.17,6.7],[100.6,6.45],[101,6.25],[101.15,5.65],[101.8,5.75],[102.1,6.25],[101.3,6.9],[100.6,7.3],[100.1,8.5],[99.9,9.3],[99.4,9.6],[99.3,10.6],[99.9,12],[100.3,13.4],[101,13.5],[101.3,14.4],[99.7,14.4],[99.4,13],[98.9,11],[98.4,9.5],[98.15,8],[98.3,7.7],[98.7,8.1],[99.2,7.7],[99.7,6.9]]);
+const singapore=shapeOf([[103.62,1.3],[103.75,1.38],[103.95,1.36],[104.08,1.28],[103.95,1.12],[103.68,1.12]]);
+const brunei=shapeOf([[114.1,4.6],[115.05,4.93],[115.35,4.9],[115.15,4.35],[114.65,4.05]]);
+const sumatra=shapeOf([[95.3,5.6],[97.5,5.2],[99,3.8],[100.3,2.4],[101.5,1.7],[102.5,.9],[103.5,.2],[104,-1],[102,-2],[99,.5],[97,3],[95.3,5]]);
+const java=shapeOf([[105.2,-6],[106.85,-5.9],[110,-6.7],[112.8,-6.95],[114.45,-7.8],[114.3,-8.7],[108,-7.8],[105.2,-6.8]]);
+const bali=shapeOf([[114.65,-8.1],[115.2,-8.05],[115.7,-8.35],[115.3,-8.85],[115.05,-8.7]]);
+const region=o=>{const lat=7-o.y/2200,lon=o.x/2200+99.8;return lat<-4?(lon>114.55?4:3):o.x>15000?1:lat<5.5-(lon-98)*.78?2:0};
+const east=region,C={};
 const rivers=[["Sungai Perak",[101.35,5.4],[101,4.9],[100.95,4.2],[100.75,3.9]],["Sungai Pahang",[102.45,4],[102.4,3.45],[102.9,3.5],[103.43,3.53]],["Sungai Kelantan",[102.12,5.2],[102.14,5.7],[102.2,6.18]],["Sungai Klang",[101.82,3.3],[101.55,3.02],[101.33,3]],["Sungai Kinabatangan",[116.9,5.2],[117.8,5.45],[118.65,5.55]],["Sungai Rajang",[113.6,2],[112.4,2.05],[111.45,2.7]]].map(([name,...pts])=>({name,pts:pts.map(a=>P(...a))}));
-[["Kangar",100.2,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Penang",100.39,5.4,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
+[["Kangar",100.2,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Penang",100.39,5.4,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"],["Hat Yai",100.47,7,"Fried chicken at the night market"],["Surat Thani",99.33,9.1,"Gateway to the islands"],["Phuket",98.4,7.89,"Beaches and Big Buddha"],["Hua Hin",99.9,12.55,"Seaside town"],["Bangkok",100.55,13.75,"Sawasdee! Try pad thai"],["Singapore",103.85,1.25,"Chicken rice by the Merlion"],["Bandar Seri Begawan",114.94,4.72,"Visit Kampong Ayer"],["Medan",98.75,3.55,"Durian from Ucok"],["Lake Toba",99.05,2.7,"The great volcanic lake"],["Jakarta",106.85,-6.2,"Nasi goreng time"],["Yogyakarta",110.37,-7.75,"Borobudur is near"],["Surabaya",112.75,-7.3,"City of heroes"],["Denpasar",115.2,-8.65,"Welcome to Bali"],["Ubud",115.3,-8.42,"Rice terraces and temples"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
 const roads=[];
-["Kangar,Alor Setar,Penang,Ipoh,Kuala Lumpur,Seremban,Melaka,Johor Bahru,Mersing,Kuantan,Kuala Terengganu,Kota Bharu,Gua Musang,Kuala Lumpur,Kuantan","Penang,Gerik,Kota Bharu","Kuching,Sibu,Bintulu,Miri,Kota Kinabalu,Kundasang,Sandakan,Tawau"].forEach(s=>{const a=s.split(",");for(let i=1;i<a.length;i++)roads.push([C[a[i-1]],C[a[i]]])});
+["Kangar,Alor Setar,Penang,Ipoh,Kuala Lumpur,Seremban,Melaka,Johor Bahru,Mersing,Kuantan,Kuala Terengganu,Kota Bharu,Gua Musang,Kuala Lumpur,Kuantan","Penang,Gerik,Kota Bharu","Kuching,Sibu,Bintulu,Miri,Bandar Seri Begawan,Kota Kinabalu,Kundasang,Sandakan,Tawau","Kangar,Hat Yai,Surat Thani,Hua Hin,Bangkok","Surat Thani,Phuket","Johor Bahru,Singapore","Medan,Lake Toba","Jakarta,Yogyakarta,Surabaya","Denpasar,Ubud"].forEach(s=>{const a=s.split(",");for(let i=1;i<a.length;i++)roads.push([C[a[i-1]],C[a[i]]])});
 const land=new Path2D();coast.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath();borneo.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath();
+for(const c15 of[thai,singapore,sumatra,java,bali]){c15.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath()}
+const polys=[coast,borneo,thai,singapore,sumatra,java,bali],pathOf=pts=>{const q=new Path2D();pts.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));q.closePath();return q};
 const c=document.getElementById("c"),g=document.createElement("canvas").getContext("2d"),mm=document.getElementById("map").getContext("2d");
 const $=id=>document.getElementById(id);
 function segDist(p,[a,b]){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
@@ -106,7 +116,7 @@ function limits(dt,road){const town=Object.values(C).some(k=>Math.hypot(k.x-car.
  const fast=road&&Math.abs(car.v)*.26>limit+5;over=fast?over+dt:Math.min(0,over+dt);
  if(over>3){over=-6;money=Math.max(0,money-50);save();tone(1200,.15);say("Speed camera! RM 50 fine. The limit is "+limit+" km/h.")}}
 let goal,trips=0,msgT=7;
-function newGoal(){const l=Object.values(C).filter(k=>k!==goal&&east(k)==east(car)&&Math.hypot(k.x-car.x,k.y-car.y)>300);goal=l[Math.random()*l.length|0]}
+function newGoal(){const l=Object.values(C).filter(k=>k!==goal&&east(k)==east(car)&&Math.hypot(k.x-car.x,k.y-car.y)>300);goal=l[Math.random()*l.length|0]||C["Kuala Lumpur"]}
 newGoal();
 const traffic=Array.from({length:130},(_,i)=>({r:roads[i%roads.length],t:Math.random(),d:i%2?1:-1,col:["#fff","#d33","#247","#222","#eb3"][i%5]}));
 const trees=[];
@@ -210,7 +220,7 @@ for(const[city,info,wall,top]of[["Kuala Terengganu","Crystal Mosque","#cfe9f2","
 let seed=0;for(const k of Object.values(C))for(let i=0;i<5;i++){const col=["#e8b04b","#e57f84","#6fb7a8","#8aa7d8","#f1e0b0"][seed++%5];building(k.n,24,"Shophouse in "+k.n,m=>{block(m,32,30+seed%3*14,30,col);add(box(36,4,34),lit("#a4452f"),0,32+seed%3*14,0,m)})}
 const airports=[],planeM=lit("#f4f4f4"),red=lit("#c8102e");
 function jet(){const m=new THREE.Group();add(box(90,14,14),planeM,0,0,0,m);add(cone(7,18).rotateZ(-Math.PI/2),red,54,0,0,m);add(box(20,2,110),planeM,0,-2,0,m);add(box(10,2,40),planeM,-40,2,0,m);add(box(14,22,2),red,-40,14,0,m);return m}
-for(const n of["Kuala Lumpur","Penang","Johor Bahru","Kota Bharu","Kuching","Sibu","Miri","Kota Kinabalu","Sandakan","Tawau"]){const p=spot(C[n],220,130)||{x:C[n].x,y:C[n].y+200};
+for(const n of["Kuala Lumpur","Penang","Johor Bahru","Kota Bharu","Kuching","Sibu","Miri","Kota Kinabalu","Sandakan","Tawau","Bangkok","Phuket","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar"]){const p=spot(C[n],220,130)||{x:C[n].x,y:C[n].y+200};
  airports.push({n,...p});solids.push({x:p.x,y:p.y-55,r:30,info:n+" airport terminal"});
  add(box(260,1,60),asphalt,p.x,1.8,p.y);for(let x=-110;x<=110;x+=40)add(box(20,.5,4),white,p.x+x,2.8,p.y);
  add(box(90,26,30),lit("#dfe6ec"),p.x,13,p.y-55);add(cyl(7,9,70),lit("#ddd"),p.x+65,35,p.y-55);add(box(22,14,22),lit("#35506b"),p.x+65,76,p.y-55);
@@ -327,7 +337,7 @@ const bankSave=()=>{save();try{localStorage.setItem("mrtBank",JSON.stringify({sa
 const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
 function phone(app="home"){if(room&&room.type=="War")return say("There are no mobile phones in 1941.");const back="<br>"+B("home","Apps");let h="";
  if(app=="home")h="<h3>My phone</h3>"+["bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
- if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet RM ${money}<br>Savings RM ${savings}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
+ if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet ${cash(money)}<br>Savings ${cash(savings)}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
  if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+mts.map(m=>B("go:"+m.n,m.n)).join(""))+back;
  if(app=="wx")h="<h3>Weather</h3>"+["Auto","Sunset","Sunny","Rain","Night"].map(n=>B("wx:"+n,n)).join("")+back;
  if(app=="radio")h=`<h3>Radio</h3><p>${radio==4?"Playing my songs":radio?"Playing station "+radio:"Off"}</p>`+[1,2,3].map(n=>B("fm:"+n,"Station "+n)).join("")+B("fm:0","Off")+mySongs()+back;
@@ -452,8 +462,8 @@ function junctions(dt){car.h=liftAt(car,car.a,car.h);
   if(near2&&l.s<0&&s>=0&&p==0&&Math.abs(car.v)>40&&!(sounding&&mine>=8)){money=Math.max(0,money-50);track("Red light fine");tone(1200,.15);say("You ran a red light. RM 50 fine.")}l.s=near2?s:-1}
  for(const t of tolls){const dx=car.x-t.x,dy=car.y-t.y,side=Math.abs(dy*t.ux-dx*t.uy)<70&&Math.abs(dx*t.ux+dy*t.uy)<80?Math.sign(dx*t.ux+dy*t.uy):0;if(side&&t.side&&side!=t.side){money=Math.max(0,money-2);track("Toll");tone(1500,.1,"sine");say("Toll paid: RM 2.")}t.side=side}}
 // ports and boat
-for(const n of["Kuala Lumpur","Penang","Melaka","Johor Bahru","Kuantan","Kuching","Kota Kinabalu","Miri","Sandakan"]){const k=C[n],poly=east(k)?borneo:coast;let best;
- poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((k.x-a.x)*dx+(k.y-a.y)*dy)/(dx*dx+dy*dy))),x=a.x+dx*t,y=a.y+dy*t,d=Math.hypot(x-k.x,y-k.y);if(!best||d<best.d){let nx=-dy,ny=dx;const l=Math.hypot(nx,ny);nx/=l;ny/=l;if(g.isPointInPath(land,x+nx*30,y+ny*30)){nx=-nx;ny=-ny}best={x,y,d,nx,ny}}});
+for(const n of["Kuala Lumpur","Penang","Melaka","Johor Bahru","Kuantan","Kuching","Kota Kinabalu","Miri","Sandakan","Phuket","Bangkok","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar"]){const k=C[n];let best;
+ for(const poly of polys)poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((k.x-a.x)*dx+(k.y-a.y)*dy)/(dx*dx+dy*dy))),x=a.x+dx*t,y=a.y+dy*t,d=Math.hypot(x-k.x,y-k.y);if(!best||d<best.d){let nx=-dy,ny=dx;const l=Math.hypot(nx,ny);nx/=l;ny/=l;if(g.isPointInPath(land,x+nx*30,y+ny*30)){nx=-nx;ny=-ny}best={x,y,d,nx,ny}}});
  const{x,y,nx,ny}=best,an=Math.atan2(ny,nx),name=n=="Kuala Lumpur"?"Port Klang":n+" Port";ports.push({name,x,y,sx:x+nx*170,sy:y+ny*170,an});
  add(box(170,4,30),lit("#8a6a45"),x+nx*55,3,y+ny*55).rotation.y=-an;for(let i=0;i<5;i++)add(box(24,14,14),lit(["#c8102e","#1d70b8","#e0a020","#2a9d8f","#777"][i]),x-nx*30-ny*(i*28-56),8,y-ny*30+nx*(i*28-56));
  add(box(6,90,6),lit("#e0a020"),x-ny*80,45,y+nx*80);add(box(70,5,5),lit("#e0a020"),x-ny*80+nx*30,90,y+nx*80+ny*30).rotation.y=-an;
@@ -476,7 +486,7 @@ function buildMix(){const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d
  const hum=(type)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type=type;gn.gain.value=0;o.connect(gn).connect(ac.destination);o.start();return{o,gn}};
  mix={buf,sea:loop("lowpass",700),over:hum("sawtooth"),other:hum("sawtooth")}}
 function footstep(level){const src=ac.createBufferSource(),flt=ac.createBiquadFilter(),gn=ac.createGain(),t=ac.currentTime;src.buffer=mix.buf;flt.type="bandpass";flt.frequency.value=900+Math.random()*500;gn.gain.setValueAtTime(level,t);gn.gain.exponentialRampToValueAtTime(.001,t+.09);src.connect(flt).connect(gn).connect(ac.destination);src.start(t,Math.random());src.stop(t+.1)}
-function coastDist(){let best=1e9;for(const poly of[coast,borneo])for(let i=0;i<poly.length;i++)best=Math.min(best,segDist(car,[poly[i],poly[(i+1)%poly.length]]));return best}
+function coastDist(){let best=1e9;for(const poly of polys)for(let i=0;i<poly.length;i++)best=Math.min(best,segDist(car,[poly[i],poly[(i+1)%poly.length]]));return best}
 function soundscape(dt){if(!ac||muted)return;if(!mix)buildMix();const on=paused?0:1,v=Math.abs(car.v),rev=boat?50+v*.1:flight?160:80+v*.6+(keys.u?25:0);
  engine.frequency.value=rev;vol.gain.value=on*(room?0:keys.u?.12:.08);if(radio==4)vol.gain.value*=.35;mix.over.o.frequency.value=rev*2.01;mix.over.gn.gain.value=vol.gain.value*.35;
  const near3=room||flight||boat?1e9:Math.min(1e9,...traffic.filter(t=>t.x!==undefined).map(t=>Math.hypot(t.x-car.x,t.y-car.y)));
@@ -746,17 +756,18 @@ function paintMap(x,scale,ox,oy,w,h,full){x.save();x.beginPath();x.rect(ox,oy,w,
  const poly=(pts,col,width,dash=[])=>{if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=width*px;x.setLineDash(dash.map(d=>d*px));x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.setLineDash([])};
  roads.forEach((r,i)=>poly(r,"#101820",i<7?8:6));roads.forEach((r,i)=>poly(r,i<7?"#ffc857":"#e8ecef",i<7?4:2.5));for(const m of mts)poly(m.route.slice(1),"#e8ecef",2);
  for(const v of rivers)poly(v.pts,"#3fa9d6",3);
+ x.fillStyle="#8a7a3a";x.fill(pathOf(brunei));
  poly(route,"#1a0530",10);poly(route,"#ff4f9a",6);poly(hop,"#ff4f9a",4,[9,8]);
  const dot=(p,col,r)=>{x.fillStyle=col;x.strokeStyle="#111";x.lineWidth=2*px;x.beginPath();x.arc(p.x,p.y,r*px,0,7);x.fill();x.stroke()};
  for(const p of ports)dot(p,"#4aa8ff",4);for(const p of airports)dot(p,"#ffffff",4);if(heist&&heist.at)dot(heist.at,"#ff2a2a",7);for(const o of others.values())dot(o,o.col,6);
  dot(flight?flight.to:goal,"#ff4f9a",8);
  x.save();x.translate(car.x,car.y);x.rotate(car.a);x.scale(px,px);x.fillStyle="#fff";x.strokeStyle="#111";x.lineWidth=2;x.beginPath();x.moveTo(12,0);x.lineTo(-8,-8);x.lineTo(-4,0);x.lineTo(-8,8);x.closePath();x.fill();x.stroke();x.restore();
- if(full){x.font=`700 ${11*px}px Overpass,sans-serif`;x.textAlign="center";x.lineWidth=3*px;const used=[];for(const k of[goal,...Object.values(C)]){if(used.some(u=>dist2(u,k)*scale<42))continue;used.push(k);x.strokeStyle="#000";x.strokeText(k.n,k.x,k.y-9*px);x.fillStyle="#fff";x.fillText(k.n,k.x,k.y-9*px)}}
+ if(full){x.font=`700 ${11*px}px Overpass,sans-serif`;x.textAlign="center";x.lineWidth=3*px;const used=[];for(const k of[goal,...["Bangkok","Kuala Lumpur","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar"].map(n=>C[n]),...Object.values(C)]){if(used.some(u=>dist2(u,k)*scale<42))continue;used.push(k);x.strokeStyle="#000";x.strokeText(k.n,k.x,k.y-9*px);x.fillStyle="#fff";x.fillText(k.n,k.x,k.y-9*px)}}
  x.restore()}}
-const regions=[{lon:[99.8,104.6],lat:[1,6.9],name:"Peninsular Malaysia"},{lon:[109.4,119.5],lat:[.6,7.3],name:"Sabah and Sarawak"}];let panels=[];
+const regions=[{lon:[95,105.5],lat:[-2.2,14.5],name:"Thailand, Malaysia, Singapore, Sumatra",h:.5},{lon:[109,119.6],lat:[.6,7.3],name:"Sabah, Sarawak, Brunei",h:.28},{lon:[105,116],lat:[-9,-5.6],name:"Java and Bali",h:.22}];let panels=[];
 function drawBig(){const w=big.clientWidth,h=big.clientHeight,d=Math.min(2,devicePixelRatio||1);big.width=w*d;big.height=h*d;bx2.setTransform(d,0,0,d,0,0);bx2.fillStyle="#08131f";bx2.fillRect(0,0,w,h);
- const wide=w>h;panels=regions.map((r,i)=>{const bw=wide?w*(i?.62:.38):w,bh=wide?h-40:(h-40)*(i?.4:.6),ox=wide?(i?w*.38:0):0,oy=wide?40:40+(i?(h-40)*.6:0),a=P(r.lon[0],r.lat[1]),b=P(r.lon[1],r.lat[0]),scale=Math.min(bw/(b.x-a.x),bh/(b.y-a.y))*.95,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
-  paintMap(bx2,scale,ox,oy,bw,bh,true)(cx,cy);bx2.fillStyle="#7ff0dd";bx2.font="700 13px Overpass,sans-serif";bx2.fillText(r.name,ox+8,oy+16);return{ox,oy,bw,bh,scale,cx,cy}});
+ const wide=w>h;let used2=40;panels=regions.map((r,i)=>{const bw=wide?w*(i?.55:.45):w,bh=wide?(i?(h-40)*(i==1?.56:.44):h-40):(h-40)*r.h,ox=wide&&i?w*.45:0,oy=wide?(i==2?40+(h-40)*.56:40):used2,a=P(r.lon[0],r.lat[1]),b=P(r.lon[1],r.lat[0]),scale=Math.min(bw/(b.x-a.x),bh/(b.y-a.y))*.95,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;used2+=bh;
+  paintMap(bx2,scale,ox,oy,bw,bh,true)(cx,cy);bx2.fillStyle="#7ff0dd";bx2.font="700 12px Overpass,sans-serif";bx2.textAlign="left";bx2.fillText(r.name,ox+8,oy+14);return{ox,oy,bw,bh,scale,cx,cy}});
  bx2.fillStyle="#fff";bx2.font="700 15px Overpass,sans-serif";bx2.textAlign="left";bx2.fillText("Tap a town to set GPS",12,26);bx2.textAlign="right";bx2.fillText("Close ✕",w-12,26);bx2.textAlign="left"}
 function closeMap(){big.hidden=true;paused=false}
 $("map").onclick=()=>{paused=true;for(const k in keys)keys[k]=false;big.hidden=false;planRoute();drawBig()};
@@ -806,7 +817,28 @@ function warLife(dt){spark.position.y=34+Math.sin(performance.now()/300)*3;$("re
  for(const p of patrols){const span=p.to-p.from,k=(warClock*55+p.off*90)%(span*2),x=p.from+(k<span?k:span*2-k);p.m.position.x=RX+x;if(!paused&&Math.hypot(room.x-x,room.z-p.z)<38){room.x=0;room.z=260;room.a=-Math.PI/2;tone(200,.5,"sawtooth",0,.15);say("A patrol spotted you. You slipped back to the start.")}}
  const task=warTalk();$("act").hidden=paused||!task;if(task)$("act").textContent=task[0];
  $("goal").innerHTML=`Malaya, 1941 to 1945<b>${tasks[step3]}${step3==1?" ("+carried+"/3)":""}</b>`}
+// neighbouring countries: land, landmarks and money
+for(const[pts,col,y]of[[thai,"#8fae5a",.05],[singapore,"#7fbf8f",.05],[brunei,"#c9b45a",.25],[sumatra,"#5f9a55",.05],[java,"#76a457",.05],[bali,"#86b06a",.05]]){add(new THREE.ShapeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p.x,p.y)))).rotateX(Math.PI/2),flat(col),0,y,0)}
+{const more=[];for(const pts of[thai,singapore,sumatra,java,bali]){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),q=pathOf(pts);for(let i=0,n=0;i<1500&&n<260;i++){const p={x:Math.min(...xs)+Math.random()*(Math.max(...xs)-Math.min(...xs)),y:Math.min(...ys)+Math.random()*(Math.max(...ys)-Math.min(...ys))};if(g.isPointInPath(q,p.x,p.y)&&roads.every(r=>segDist(p,r)>70)){more.push(p);n++}}}for(const p of more)palm(p.x,p.y,false)}
+const gold="#e0b020",at3=(lon,lat)=>P(lon,lat);
+const spire=(x,z,w,h,col)=>{add(cyl(w*.5,w,h*.45,8),lit(col),x,h*.22,z);add(cone(w*.6,h*.5,8),lit(col),x,h*.7,z);add(cone(2,h*.2,6),lit(gold),x,h*1.02,z)};
+place("Wat Arun",100.49,13.74,50,(x,z)=>{spire(x,z,26,190,"#e8ded0");for(const a of[-34,34])for(const b of[-34,34])spire(x+a,z+b,9,70,"#d8cbb8")},at3(100.47,13.7));
+place("Grand Palace",100.5,13.75,70,(x,z)=>{add(box(110,26,50),wm,x,13,z);for(const k of[-36,0,36]){const h=k?28:44;add(cone(28,h,4).rotateY(Math.PI/4),lit("#c8632a"),x+k,26+h/2,z);add(cone(3,30,6),lit(gold),x+k,26+h+14,z)}spire(x+58,z+34,14,80,gold)},at3(100.62,13.8));
+place("Big Buddha",98.31,7.83,35,(x,z)=>{add(cyl(30,34,16,16),wm,x,8,z);add(cyl(14,24,30,12),wm,x,31,z);add(new THREE.SphereGeometry(11,10,8),wm,x,58,z);add(cone(3,14),lit(gold),x,75,z)},at3(98.5,7.95));
+place("Marina Bay Sands",103.86,1.28,55,(x,z)=>{for(const k of[-30,0,30])add(box(20,120,24),lit("#b8cdd8"),x+k,60,z);add(box(110,8,28),wm,x+4,124,z);add(box(90,3,14),glow("#2a9d5f"),x,130,z)},at3(103.9,1.27));
+place("Merlion",103.854,1.287,20,(x,z)=>{add(cyl(16,18,4,16),lit("#4aa3c4"),x,2,z);add(cyl(6,9,26),wm,x,17,z);add(new THREE.SphereGeometry(9,10,8),wm,x,36,z);const jet2=add(box(26,2,2),glow("#bfe3f5"),x+18,28,z);jet2.rotation.z=-.5},at3(103.82,1.3));
+place("Gardens by the Bay",103.86,1.28,40,(x,z)=>{for(const[a,b,h]of[[0,0,90],[-24,14,66],[24,10,72]]){add(cyl(4,7,h),lit("#8a3f7a"),x+a,h/2,z+b);add(cyl(20,4,16,10),lit("#c04f9a"),x+a,h,z+b)}},at3(103.75,1.28));
+place("Omar Ali Saifuddien Mosque",114.94,4.89,60,(x,z)=>{add(cyl(58,58,2,24),lit("#4aa3c4"),x,1.6,z);add(box(70,26,44),wm,x,15,z);add(dome(24),lit(gold),x,28,z);for(const k of[-28,28])add(dome(9),lit(gold),x+k,28,z+10);add(cyl(5,6,96),wm,x+46,48,z);add(dome(7),lit(gold),x+46,96,z)},at3(114.9,4.68));
+place("Monas",106.83,-6.175,55,(x,z)=>{add(box(64,12,64),wm,x,6,z);add(box(34,10,34),wm,x,17,z);add(cyl(6,11,170,4),wm,x,107,z);add(box(22,6,22),wm,x,193,z);add(cone(7,26,8),lit(gold),x,210,z)},at3(106.95,-6.25));
+place("Borobudur",110.2,-7.6,75,(x,z)=>{const stone=lit("#7a756b");for(let i=0;i<4;i++)add(box(120-i*24,12,120-i*24),stone,x,6+i*12,z);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(dome(6),stone,x+Math.cos(a)*19,48,z+Math.sin(a)*19)}add(dome(13),stone,x,48,z);add(cone(3,22),stone,x,70,z)},at3(110.2,-7.72));
+place("Balinese Temple",115.2,-8.6,45,(x,z)=>{const stone=lit("#8a6a55");for(const k of[-1,1])for(let i=0;i<5;i++)add(box(24-i*4,16,18-i*2),stone,x+k*(14+i*2),8+i*16,z);for(let i=0;i<7;i++)add(box(30-i*3,5,30-i*3),lit("#2e2a26"),x,20+i*11,z-40);add(cyl(3,3,80),stone,x,40,z-40)},at3(115.35,-8.45));
+{const c16=at3(98.85,2.6),lake=add(new THREE.CircleGeometry(150,24).rotateX(-Math.PI/2),water,c16.x,1.2,c16.y);lake.scale.set(.6,1,1.3);add(cyl(22,30,8,12),lit("#3f7d45"),c16.x,4,c16.y)}
+const lands=[["Thailand","฿",8.17,pathOf(thai)],["Singapore","S$",.3128,pathOf(singapore)],["Brunei","B$",.3128,pathOf(brunei)],["Indonesia","Rp ",4425,pathOf(sumatra)],["Indonesia","Rp ",4425,pathOf(java)],["Indonesia","Rp ",4425,pathOf(bali)]];
+let abroad=null,borderAt=0;
+function cash(rm){if(!abroad)return"RM "+rm;const[,mark,rate]=abroad,v=rm*rate;return mark+(rate<1?v.toFixed(2):Math.round(v).toLocaleString("en-US"))+" (RM "+rm+")"}
+function border(){if((borderAt-=.016)>0||flight)return;borderAt=.5;const now2=lands.find(l=>g.isPointInPath(l[3],car.x,car.y))||null;if((now2&&now2[0])!==(abroad&&abroad[0])){abroad=now2;say(now2?"Welcome to "+now2[0]+". Money is shown in local currency.":"Welcome back to Malaysia.")}}
 function world(){
+ border();
  if(!paused)nature(.016);
  if(!paused)crime(.016);
  breeze.value=performance.now()/1000*(rain.visible?2.2:1);
@@ -931,7 +963,7 @@ function draw(){
  world();heavens();homeLife();busLife();lookAround();highland();warLife(.016);
  ren.render(scene,cam);
  drawHud();
- if(!(room&&room.type=="War"))$("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, RM ${money}${damage?", damage "+damage+"%":""}`;
+ if(!(room&&room.type=="War"))$("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, ${cash(money)}${damage?", damage "+damage+"%":""}`;
  $("speed").innerHTML=`<b>${Math.round(Math.abs(car.v)*.26)}</b>km/h<br>Limit ${limit}`;$("speed").style.background=!flight&&Math.abs(car.v)*.26>limit+5?"#b3121f":"";
 }
 let last=performance.now();
