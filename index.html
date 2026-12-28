@@ -767,17 +767,38 @@ function paintMap(x,scale,ox,oy,w,h,full){x.save();x.beginPath();x.rect(ox,oy,w,
  x.save();x.translate(car.x,car.y);x.rotate(car.a);x.scale(px,px);x.fillStyle="#fff";x.strokeStyle="#111";x.lineWidth=2;x.beginPath();x.moveTo(12,0);x.lineTo(-8,-8);x.lineTo(-4,0);x.lineTo(-8,8);x.closePath();x.fill();x.stroke();x.restore();
  if(full){x.font=`700 ${11*px}px Overpass,sans-serif`;x.textAlign="center";x.lineWidth=3*px;const used=[];for(const k of[goal,...["Bangkok","Kuala Lumpur","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar"].map(n=>C[n]),...Object.values(C)]){if(used.some(u=>dist2(u,k)*scale<42))continue;used.push(k);x.strokeStyle="#000";x.strokeText(k.n,k.x,k.y-9*px);x.fillStyle="#fff";x.fillText(k.n,k.x,k.y-9*px)}}
  x.restore()}}
-const regions=[{lon:[95,105.5],lat:[-2.2,14.5],name:"Thailand, Malaysia, Singapore, Sumatra",h:.5},{lon:[109,119.6],lat:[.6,7.3],name:"Sabah, Sarawak, Brunei",h:.28},{lon:[105,116],lat:[-9,-5.6],name:"Java and Bali",h:.22}];let panels=[];
-function drawBig(){const w=big.clientWidth,h=big.clientHeight,d=Math.min(2,devicePixelRatio||1);big.width=w*d;big.height=h*d;bx2.setTransform(d,0,0,d,0,0);bx2.fillStyle="#08131f";bx2.fillRect(0,0,w,h);
- const wide=w>h;let used2=40;panels=regions.map((r,i)=>{const bw=wide?w*(i?.55:.45):w,bh=wide?(i?(h-40)*(i==1?.56:.44):h-40):(h-40)*r.h,ox=wide&&i?w*.45:0,oy=wide?(i==2?40+(h-40)*.56:40):used2,a=P(r.lon[0],r.lat[1]),b=P(r.lon[1],r.lat[0]),scale=Math.min(bw/(b.x-a.x),bh/(b.y-a.y))*.95,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;used2+=bh;
-  paintMap(bx2,scale,ox,oy,bw,bh,true)(cx,cy);bx2.fillStyle="#7ff0dd";bx2.font="700 12px Overpass,sans-serif";bx2.textAlign="left";bx2.fillText(r.name,ox+8,oy+14);return{ox,oy,bw,bh,scale,cx,cy}});
- bx2.fillStyle="#fff";bx2.font="700 15px Overpass,sans-serif";bx2.textAlign="left";bx2.fillText("Tap a town to set GPS",12,26);bx2.textAlign="right";bx2.fillText("Close ✕",w-12,26);bx2.textAlign="left"}
-function closeMap(){big.hidden=true;paused=false}
-$("map").onclick=()=>{paused=true;for(const k in keys)keys[k]=false;big.hidden=false;planRoute();drawBig()};
-big.onclick=e=>{const x=e.offsetX,y=e.offsetY;if(y<40){if(x>big.clientWidth-90)closeMap();return}const v=panels.find(p=>x>=p.ox&&x<p.ox+p.bw&&y>=p.oy&&y<p.oy+p.bh);if(!v)return;const at={x:v.cx+(x-v.ox-v.bw/2)/v.scale,y:v.cy+(y-v.oy-v.bh/2)/v.scale},k=closest([...Object.values(C),...mts,molek],at);
- if(dist2(k,at)*v.scale>40)return;goal=k;planRoute();drawBig();say("GPS set to "+k.n+".")};
+const view2={cx:0,cy:0,s:.02},pointers=new Map();let moved=0,clockTimer=0;
+const clockText=()=>new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),speedText=()=>Math.round(Math.abs(car.v)*.26)+" km/h";
+const marks={School:["S","#ffd23f"],Shop:["$","#ff8a3d"],House:["H","#49d17d"],Home:["★","#ff4f9a"],Border:["B","#ff3b3b"]};
+function icon(x,y,kind,r){const[t,col]=marks[kind];bx2.fillStyle=col;bx2.strokeStyle="#111";bx2.lineWidth=2;bx2.beginPath();bx2.arc(x,y,r,0,7);bx2.fill();bx2.stroke();bx2.fillStyle="#111";bx2.font=`700 ${r*1.3}px Overpass,sans-serif`;bx2.textAlign="center";bx2.textBaseline="middle";bx2.fillText(t,x,y+.5);bx2.textBaseline="alphabetic"}
+const buttons=()=>{const w=big.clientWidth,h=big.clientHeight;return[["＋",w-50,h-206],["－",w-50,h-158],["Me",w-50,h-110],["All",w-50,h-62]]};
+function fitAll(){const a=P(93,19),b=P(120,-10);view2.cx=(a.x+b.x)/2;view2.cy=(a.y+b.y)/2;view2.s=Math.min(big.clientWidth/(b.x-a.x),big.clientHeight/(b.y-a.y))}
+function zoom(k,x=big.clientWidth/2,y=big.clientHeight/2){const s2=Math.max(.0018,Math.min(.4,view2.s*k)),wx=view2.cx+(x-big.clientWidth/2)/view2.s,wy=view2.cy+(y-big.clientHeight/2)/view2.s;view2.s=s2;view2.cx=wx-(x-big.clientWidth/2)/s2;view2.cy=wy-(y-big.clientHeight/2)/s2}
+function drawBig(){const w=big.clientWidth,h=big.clientHeight,d=Math.min(2,devicePixelRatio||1);big.width=w*d;big.height=h*d;bx2.setTransform(d,0,0,d,0,0);
+ paintMap(bx2,view2.s,0,0,w,h,true)(view2.cx,view2.cy);
+ const show=(o,kind)=>{const x=(o.x-view2.cx)*view2.s+w/2,y=(o.y-view2.cy)*view2.s+h/2;if(x>0&&x<w&&y>0&&y<h)icon(x,y,kind,8)};
+ if(view2.s>.025){for(const o of doors){if(o.type=="School")show(o,"School");else if(["Bank","Mamak","Workshop"].includes(o.type))show(o,"Shop")}for(const o of houses)show(o,o.n==home?"Home":"House")}
+ for(const o of borderPts)show(o,"Border");
+ bx2.fillStyle="#08131fee";bx2.fillRect(0,0,w,62);bx2.fillStyle="#fff";bx2.textAlign="left";bx2.font="700 15px Overpass,sans-serif";bx2.fillText(clockText()+"   "+speedText(),12,24);bx2.textAlign="right";bx2.fillText("Close ✕",w-12,24);
+ [["School","School"],["Shop","Shop"],["House","House"],["Home","Home"],["Border","Border"]].forEach(([k,t],i)=>{const x=18+i*(w-20)/5;icon(x,46,k,8);bx2.fillStyle="#fff";bx2.textAlign="left";bx2.font="700 11px Overpass,sans-serif";bx2.fillText(t,x+11,50)});
+ if(view2.s<=.025){bx2.fillStyle="#08131fcc";bx2.fillRect(0,h-28,w-60,28);bx2.fillStyle="#fff";bx2.textAlign="left";bx2.font="12px Overpass,sans-serif";bx2.fillText("Zoom in to see shops, schools and houses",8,h-10)}
+ for(const[t,x,y]of buttons()){bx2.fillStyle="#00684a";bx2.strokeStyle="#fff";bx2.lineWidth=2;bx2.fillRect(x,y,40,40);bx2.strokeRect(x,y,40,40);bx2.fillStyle="#fff";bx2.textAlign="center";bx2.font="700 17px Overpass,sans-serif";bx2.fillText(t,x+20,y+26)}
+ bx2.textAlign="left"}
+function closeMap(){big.hidden=true;paused=false;clearInterval(clockTimer);pointers.clear()}
+$("map").onclick=()=>{paused=true;for(const k in keys)keys[k]=false;big.hidden=false;view2.cx=car.x;view2.cy=car.y;view2.s=big.clientWidth/14000;planRoute();drawBig();clearInterval(clockTimer);clockTimer=setInterval(drawBig,1000)};
+big.onpointerdown=e=>{big.setPointerCapture(e.pointerId);if(!pointers.size)moved=0;pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY})};
+big.onpointermove=e=>{const p=pointers.get(e.pointerId);if(!p)return;const x=e.offsetX,y=e.offsetY;moved+=Math.abs(x-p.x)+Math.abs(y-p.y);
+ if(pointers.size==1){view2.cx-=(x-p.x)/view2.s;view2.cy-=(y-p.y)/view2.s}else{const o=[...pointers].find(([id])=>id!=e.pointerId)[1],before2=Math.hypot(p.x-o.x,p.y-o.y),after=Math.hypot(x-o.x,y-o.y);moved+=20;if(before2>10)zoom(after/before2,(x+o.x)/2,(y+o.y)/2)}p.x=x;p.y=y;drawBig()};
+big.onpointercancel=e=>pointers.delete(e.pointerId);
+big.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.3:.77,e.offsetX,e.offsetY);drawBig()};
+big.onpointerup=e=>{if(!pointers.delete(e.pointerId)||moved>8)return;const x=e.offsetX,y=e.offsetY,w=big.clientWidth,h=big.clientHeight;
+ if(y<34){if(x>w-90)closeMap();return}if(y<62)return;
+ const hit=buttons().find(([,bx3,by])=>x>=bx3&&x<bx3+40&&y>=by&&y<by+40);
+ if(hit){if(hit[0]=="＋")zoom(1.8);else if(hit[0]=="－")zoom(1/1.8);else if(hit[0]=="All")fitAll();else{view2.cx=car.x;view2.cy=car.y;view2.s=Math.max(view2.s,.06)}return drawBig()}
+ const at={x:view2.cx+(x-w/2)/view2.s,y:view2.cy+(y-h/2)/view2.s},k=closest([...Object.values(C),...mts,molek],at);
+ if(dist2(k,at)*view2.s>36)return;goal=k;planRoute();drawBig();say("GPS set to "+k.n+".")};
 addEventListener("resize",()=>{if(!big.hidden)setTimeout(drawBig,50)});
-function drawHud(){if((routeAt-=.016)<0){routeAt=.3;planRoute()}if(route.length)route[0]=car;else if(hop.length)hop[0]=car;mm.setTransform(1,0,0,1,0,0);paintMap(mm,300/(flight||boat?9000:2200),0,0,300,300,false)(car.x,car.y)}
+function drawHud(){if((routeAt-=.016)<0){routeAt=.3;planRoute()}if(route.length)route[0]=car;else if(hop.length)hop[0]=car;mm.setTransform(1,0,0,1,0,0);paintMap(mm,300/(flight||boat?9000:2200),0,0,300,300,false)(car.x,car.y);mm.fillStyle="#08131fdd";mm.fillRect(0,252,300,48);mm.fillStyle="#fff";mm.font="700 25px Overpass,sans-serif";mm.textAlign="center";mm.fillText(clockText()+" · "+speedText(),150,285)}
 // rivers, wildlife, fishing
 const water=flat("#2f7f9e"),crocs=[],leapers=[];
 for(const v of rivers){for(let i=1;i<v.pts.length;i++){const a=v.pts[i-1],b=v.pts[i],len=Math.hypot(b.x-a.x,b.y-a.y),m=add(box(len,.6,72),water,(a.x+b.x)/2,.7,(a.y+b.y)/2);m.rotation.y=-Math.atan2(b.y-a.y,b.x-a.x);add(new THREE.CircleGeometry(36,16).rotateX(-Math.PI/2),water,b.x,1.02,b.y)
@@ -848,8 +869,9 @@ add(new THREE.ShapeGeometry(new THREE.Shape(penang.map(p=>new THREE.Vector2(p.x,
 place("Kek Lok Si Temple",100.27,5.39,35,(x,z)=>{for(let i=0;i<7;i++){add(cyl(20-i*2,22-i*2,14,8),lit(i<3?"#f1ead8":"#e8b84a"),x,7+i*17,z);add(cyl(26-i*2.4,26-i*2.4,3,8),lit("#b8322a"),x,15+i*17,z)}add(cone(8,26,8),lit("#e0b020"),x,132,z)},P(100.12,5.32));
 // immigration and customs at every border
 const countryAt=o=>{const l=lands.find(l=>g.isPointInPath(l[3],o.x,o.y));return l?l[0]:"Malaysia"};
+const borderPts=[];
 let pass="Malaysia",lastOk={x:car.x,y:car.y},entering=null;
-for(const[a,b]of roads){const len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;let was=countryAt(a);for(let d=20;d<len;d+=20){const p={x:a.x+ux*d,y:a.y+uy*d},now3=countryAt(p);if(now3!==was){const ry=-Math.atan2(uy,ux);for(const k of[-58,58]){add(box(14,44,14),wm,p.x-uy*k,22,p.y+ux*k);add(box(28,22,22),lit("#1d4f91"),p.x-uy*k*1.6,11,p.y+ux*k*1.6)}add(box(34,9,132),lit("#c8102e"),p.x,48,p.y).rotation.y=ry;sign("Immigration and Customs",p.x,70,p.y,"#1d4f91");was=now3}}}
+for(const[a,b]of roads){const len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;let was=countryAt(a);for(let d=20;d<len;d+=20){const p={x:a.x+ux*d,y:a.y+uy*d},now3=countryAt(p);if(now3!==was){const ry=-Math.atan2(uy,ux);for(const k of[-58,58]){add(box(14,44,14),wm,p.x-uy*k,22,p.y+ux*k);add(box(28,22,22),lit("#1d4f91"),p.x-uy*k*1.6,11,p.y+ux*k*1.6)}add(box(34,9,132),lit("#c8102e"),p.x,48,p.y).rotation.y=ry;sign("Immigration and Customs",p.x,70,p.y,"#1d4f91");borderPts.push(p);was=now3}}}
 function customs(to){entering=to;paused=true;car.v=car.slip=0;for(const k in keys)keys[k]=false;$("ph").innerHTML=`<h3>${to} immigration</h3><p>Passport, please. Welcome to the checkpoint.</p><p>Anything to declare?</p>${B("cus:no","Nothing to declare")}${B("cus:yes","Declare goods")}${B("cus:back","Turn back")}`;$("ph").hidden=false}
 function clearCustoms(v){if(v=="back"){car.x=lastOk.x;car.y=lastOk.y;car.v=0;closePhone();return say("You turned back.")}if(v=="yes"){const fee=Math.min(money,20);money-=fee;track("Customs duty");save()}pass=entering;lastOk={x:car.x,y:car.y};closePhone();chime();say("Passport stamped. Welcome to "+pass+"!")}
 function checkpoint(){if(paused||flight||ride||boat||room)return;const now4=countryAt(car);if(now4===pass){lastOk={x:car.x,y:car.y};return}if(menuSeen())customs(now4)}
