@@ -343,7 +343,7 @@ const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
 function phone(app="home"){if(room&&room.type=="War")return say("There are no mobile phones in 1941.");const back="<br>"+B("home","Apps");let h="";
  if(app=="home")h="<h3>My phone</h3>"+["bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
  if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet ${cash(money)}<br>Savings ${cash(savings)}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
- if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+mts.map(m=>B("go:"+m.n,m.n)).join(""))+back;
+ if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+B("go:ASEAN hall","ASEAN meeting")+mts.map(m=>B("go:"+m.n,m.n)).join(""))+back;
  if(app=="wx")h="<h3>Weather</h3>"+["Auto","Sunset","Sunny","Rain","Night"].map(n=>B("wx:"+n,n)).join("")+back;
  if(app=="radio")h=`<h3>Radio</h3><p>${radio==4?"Playing my songs":radio?"Playing station "+radio:"Off"}</p>`+[1,2,3].map(n=>B("fm:"+n,"Station "+n)).join("")+B("fm:0","Off")+mySongs()+back;
  if(app=="msg")h=`<h3>Messages</h3><p><b>Boss:</b> Please drive to ${goal.n}. RM 500 on arrival.</p><p><b>Neighbour:</b> ${home?"Your house in "+home+" is safe.":"Houses are RM 1,000. Come see!"}</p><p><b>Workshop:</b> ${damage?"Your car has "+damage+"% damage.":"Your car looks fine."}</p>`+back;
@@ -363,7 +363,7 @@ $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act
  if(k=="kick")return kick(+v);
  if(k=="dep"&&money>=100){money-=100;savings+=100}if(k=="wd"&&savings>=100){savings-=100;money+=100}
  if(k=="dep"||k=="wd"){track(k=="dep"?"To savings":"From savings");bankSave();return phone("bank")}
- if(k=="go"){goal=C[v]||mts.find(m=>m.n==v)||molek;closePhone();return say("GPS set to "+v+".")}
+ if(k=="go"){goal=C[v]||mts.find(m=>m.n==v)||(v=="ASEAN hall"&&hallDoor?{n:"ASEAN meeting",f:"Go in to watch",x:hallDoor.x,y:hallDoor.y}:molek);closePhone();return say("GPS set to "+v+".")}
  if(k=="wx"){weather(v);return closePhone()}
  if(k=="fm"){radio=+v;return phone("radio")}
  if(k=="sos"){closePhone();if(room||flight||boat||ride||scene1)return say("999: help is already busy or you are indoors.");const r=roads.reduce((a,b)=>segDist(car,a)<segDist(car,b)?a:b);startAccident(car.x,car.y,r,1,true);return say("999: police and ambulance are on the way.")}
@@ -386,6 +386,7 @@ function enterRoom(type){room={type,x:0,z:55,a:-Math.PI/2};car.v=0;car.slip=0;sa
 $("enter").onclick=()=>{if(room){room=null;return}if(doorHere)enterRoom(doorHere)};
 $("act").onclick=()=>{const t=room.type;
  if(t=="War"){const task=warTalk();if(task)task[1]();return}
+ if(t=="ASEAN hall")return startMeeting();
  if(t=="Bank")return phone("bank");
  if(t=="School"){if(answered){qn++;answered=false}return lesson()}
  if(t=="Mamak"){if(money<5)return say("Not enough money.");money-=5;boost=30;track("Mamak");chime();say("Sedap! Your car accelerates faster for 30 seconds.")}
@@ -506,7 +507,8 @@ Object.assign(sun.shadow.camera,{left:-350,right:350,top:350,bottom:-350});cloud
 const puffTex=(stops,blobs)=>{const cv=document.createElement("canvas");cv.width=256;cv.height=128;const x=cv.getContext("2d");for(const[cx,cy,r]of blobs){const q=x.createRadialGradient(cx,cy,0,cx,cy,r);stops.forEach(a=>q.addColorStop(...a));x.fillStyle=q;x.fillRect(0,0,256,128)}return new THREE.CanvasTexture(cv)};
 const orb=(tex,size)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,fog:false,depthWrite:false,transparent:true}));m.scale.set(size*2,size,1);scene.add(m);return m};
 const sunDisc=orb(puffTex([[0,"#fff"],[.18,"#fff6c8"],[.3,"#ffc45caa"],[1,"#ff8a3000"]],[[128,64,64]]),520),moon=orb(puffTex([[0,"#fff"],[.5,"#dfe8ff"],[.6,"#9db4ff33"],[1,"#9db4ff00"]],[[128,64,40]]),340);
-const clouds=Array.from({length:28},(_,i)=>{const m=orb(puffTex([[0,"#ffffffdd"],[.6,"#ffffff66"],[1,"#ffffff00"]],Array.from({length:14},()=>[50+Math.random()*156,48+Math.random()*34,22+Math.random()*26])),260+Math.random()*240);return{m,x:Math.random()*6000,z:Math.random()*6000,h:420+Math.random()*260}});
+const cloudMat=new THREE.MeshLambertMaterial({color:"#ffffff",emissive:"#555a66",flatShading:true}),puffGeo=new THREE.SphereGeometry(1,10,7);
+const clouds=Array.from({length:22},()=>{const m=new THREE.Group();m.material=cloudMat;scene.add(m);const size=45+Math.random()*35;[[-1.9,0,.7],[-1,.35,1],[0,.55,1.3],[1.05,.3,1.05],[1.95,0,.65],[-.3,.1,1.05],[.5,.05,1]].forEach(([px,py,r],i)=>{const q=add(puffGeo,cloudMat,px*size*.85,py*size,(i%3-1)*size*.3,m);q.scale.set(r*size,r*size*.62,r*size*.85)});return{m,x:Math.random()*6000,z:Math.random()*6000,h:430+Math.random()*250}});
 const starPos=new Float32Array(900);for(let i=0;i<300;i++){const u=Math.random()*6.28,h=.08+Math.random()*.9,r=Math.sqrt(1-h*h);starPos.set([Math.cos(u)*r*3000,h*3000,Math.sin(u)*r*3000],i*3)}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:"#fff",size:2,sizeAttenuation:false,fog:false}));stars.frustumCulled=false;scene.add(stars);
 const lightDir={Sunset:[-.9,.3,.35,"#ff9a4a","#ffd2b0"],Sunny:[-.45,.8,.35,"#fff1d6","#ffffff"],Rain:[-.3,.9,.2,"#b8c4d4","#8d97a5"],Night:[.55,.55,-.6,"#8fa8ff","#3a4468"]},dir3=[-.9,.3,.35];
@@ -731,7 +733,7 @@ for(const[n,lon,lat,R,H,f]of[["Genting Highlands",102.12,3.65,650,420,"Cool air 
  m.route=[kl,j,...spiral];for(let i=2;i<m.route.length;i++)slopeRoad(m.route[i-1],m.route[i]);m.top=spiral[60];
  const trunks=[];for(let i=0;i<500;i++){const a=Math.random()*6.28,r=m.rt+Math.random()*(R-m.rt),p={x:m.x+Math.cos(a)*r,y:m.y+Math.sin(a)*r};if(spiral.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>55))trunks.push(p)}
  const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(14,44,6),lit("#1f5232"),trunks.length),o2=new THREE.Object3D();trunks.forEach((p,i)=>{o2.position.set(p.x,groundAt(p)+22,p.y);o2.updateMatrix();pines.setMatrixAt(i,o2.matrix)});pines.frustumCulled=false;scene.add(pines);
- sign(n,m.x,H+170,m.y,"#14532d");for(let i=0;i<5;i++){const mist=add(new THREE.SphereGeometry(60,7,5),cloud,m.x+Math.cos(i*1.3)*R*.7,H*.65,m.y+Math.sin(i*1.3)*R*.7);mist.visible=true;mist.scale.y=.3;mist.material=new THREE.MeshBasicMaterial({color:"#fff",transparent:true,opacity:.35,depthWrite:false})}
+ sign(n,m.x,H+170,m.y,"#14532d");for(let i=0;i<5;i++){const mist=add(new THREE.SphereGeometry(60,7,5),cloud,m.x+Math.cos(i*1.3)*R*.7,H*.65,m.y+Math.sin(i*1.3)*R*.7);mist.visible=false;mist.scale.y=.3;mist.material=new THREE.MeshBasicMaterial({color:"#fff",transparent:true,opacity:.35,depthWrite:false})}
  stops.push({x:m.top.x,y:m.top.y,city:n,name:n+" bus stop",mt:m})}
 const[gent,fras]=mts,up=(m,w,h,d,col,x,z,lift=0)=>add(box(w,h,d),lit(col),m.x+x,m.H+lift+h/2,m.y+z);
 ["#e63946","#f4a261","#f4d35e","#2a9d8f","#1d70b8","#8a5cc4"].forEach((col,i)=>{up(gent,16,130,34,col,-48+i*16,-70)});up(gent,120,44,50,"#f4f4f4",0,-10);sign("Resorts World",gent.x,gent.H+70,gent.y+18,"#8a1c3c");
@@ -876,6 +878,33 @@ $("culture").onclick=()=>{if(!showAt)return;wake();paused=true;for(const k in ke
 function festivals(dt){checkpoint();const t=performance.now()/1000;showAt=flight||ride||boat||room?null:shows.find(o=>Math.hypot(o.x-car.x,o.y-car.y)<130)||null;$("culture").hidden=!showAt||paused;
  for(const o of shows){if(Math.hypot(o.x-car.x,o.y-car.y)>1500)continue;o.dancers.forEach((d,i)=>{d.d.rotation.y=Math.sin(t*1.5+i)*.8;d.d.position.y=4+Math.abs(Math.sin(t*3+i))*3;d.arms.forEach((a2,k)=>a2.rotation.z=Math.sin(t*3+i+k*3)*.8)})}
  if(showAt&&(noteAt-=dt)<0){noteAt=.35;tone([392,440,523,587,659][[0,2,1,3,2,4,3,1][note++%8]],.3,"triangle",0,.07)}}
+// ASEAN meeting hall in Kuala Lumpur
+const flagOf=(name,paint2)=>{const cv=document.createElement("canvas");cv.width=128;cv.height=104;const x=cv.getContext("2d"),r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},tri=(c,...p)=>{x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.fill()},disc=(c,a,b,d)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,d,0,7);x.fill()},star=(c,a,b,d)=>tri(c,...[...Array(10).keys()].flatMap(i=>{const q=i*.628-1.571,k=i%2?d*.4:d;return[a+Math.cos(q)*k,b+Math.sin(q)*k]}));paint2({r,tri,disc,star});r("#111",0,76,128,28);x.fillStyle="#fff";x.font="700 17px sans-serif";x.textAlign="center";x.fillText(name,64,96);return new THREE.CanvasTexture(cv)};
+const members=[["Brunei",h=>{h.r("#f7e017",0,0,128,76);h.tri("#fff",0,10,128,36,128,56,0,30);h.tri("#111",0,30,128,56,128,68,0,42);h.disc("#cf1126",64,38,13)}],
+ ["Cambodia",h=>{h.r("#032ea1",0,0,128,76);h.r("#e00025",0,19,128,38);h.r("#fff",48,32,32,18);h.r("#fff",58,24,12,10)}],
+ ["Indonesia",h=>{h.r("#ce1126",0,0,128,38);h.r("#fff",0,38,128,38)}],
+ ["Laos",h=>{h.r("#ce1126",0,0,128,76);h.r("#002868",0,19,128,38);h.disc("#fff",64,38,14)}],
+ ["Malaysia",h=>{for(let i=0;i<14;i++)h.r(i%2?"#fff":"#cc0001",0,i*5.43,128,5.6);h.r("#010066",0,0,68,43);h.disc("#fc0",27,22,13);h.disc("#010066",33,22,11);h.star("#fc0",47,22,11)}],
+ ["Myanmar",h=>{h.r("#fecb00",0,0,128,26);h.r("#34b233",0,26,128,25);h.r("#ea2839",0,51,128,25);h.star("#fff",64,40,30)}],
+ ["Philippines",h=>{h.r("#0038a8",0,0,128,38);h.r("#ce1126",0,38,128,38);h.tri("#fff",0,0,56,38,0,76);h.disc("#fcd116",19,38,8)}],
+ ["Singapore",h=>{h.r("#ee2536",0,0,128,38);h.r("#fff",0,38,128,38);h.disc("#fff",24,19,12);h.disc("#ee2536",30,19,11);h.star("#fff",40,19,6)}],
+ ["Thailand",h=>{h.r("#a51931",0,0,128,76);h.r("#f4f5f8",0,13,128,50);h.r("#2d2a4a",0,25,128,26)}],
+ ["Timor-Leste",h=>{h.r("#dc241f",0,0,128,76);h.tri("#ffc726",0,0,70,38,0,76);h.tri("#111",0,0,46,38,0,76);h.star("#fff",15,38,9)}],
+ ["Viet Nam",h=>{h.r("#da251d",0,0,128,76);h.star("#ff0",64,39,24)}]];
+let hallDoor=null;
+place("KL Convention Centre",101.713,3.155,70,(x,z)=>{add(box(120,34,60),lit("#a9c8da"),x,17,z);add(box(134,6,72),wm,x,37,z);add(box(70,14,40),wm,x,47,z);for(let i=-55;i<=55;i+=11){add(box(2,34,1),wm,x+i,17,z+31);add(cyl(.7,.7,44,5),wm,x+i,22,z+48);add(box(8,5,1),glow(["#cc0001","#0038a8","#fc0"][(i+55)/11%3]),x+i+4,42,z+48)}hallDoor={x,y:z+55,type:"ASEAN hall"};doors.push(hallDoor)});
+const HZ=7200,hb2=(w,h,d,col,x,y,z)=>add(box(w,h,d),glow(col),RX+x,y,HZ+z);rooms["ASEAN hall"]={z:HZ,at:[0,0],text:"Watch the meeting"};
+hb2(160,1,160,"#7a1f2b",0,0,0);hb2(160,1,160,"#e9e4da",0,60,0);for(const x of[-80,80])hb2(1,60,160,"#d8cdb8",x,30,0);for(const z of[-80,80])hb2(160,60,1,"#1d3557",0,30,z);
+add(new THREE.CylinderGeometry(34,34,3,32),glow("#8a5a2b"),RX,11,HZ);add(new THREE.CylinderGeometry(20,20,3.4,32),glow("#2f7d4f"),RX,11,HZ);
+const seats=members.map(([name,paint2],i)=>{const q=-Math.PI/2+i*Math.PI*2/11,x=Math.cos(q)*46,z=Math.sin(q)*46;hb2(8,14,8,name=="Myanmar"?"#666":"#23314f",x,7,z);hb2(5,5,5,["#c68642","#e0ac69","#a9713f"][i%3],x,17,z);
+ const card=new THREE.Sprite(new THREE.SpriteMaterial({map:flagOf(name,paint2)}));card.scale.set(13,10.5,1);card.position.set(RX+x*.72,18,HZ+z*.72);scene.add(card);return{name,x,z}});
+const hall=new THREE.Sprite(new THREE.SpriteMaterial({map:label("ASEAN Meeting, Kuala Lumpur","#1d3557","#fff")}));hall.scale.set(74,14,1);hall.position.set(RX,46,HZ-76);scene.add(hall);
+const speech=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex("Hello!"),depthTest:false}));speech.visible=false;scene.add(speech);
+const agenda=[["Malaysia","Welcome to Kuala Lumpur, friends."],["Indonesia","Let us grow trade across our region."],["Singapore","Digital links can help small businesses."],["Thailand","We propose easier travel for visitors."],["Viet Nam","Let us work together on supply chains."],["Philippines","Our coasts need care and cooperation."],["Cambodia","Heritage brings our people together."],["Laos","Better roads and rail will connect us."],["Brunei","We must protect the Borneo rainforest."],["Timor-Leste","We are proud to sit with you."],["Malaysia","Agreed. One vision, one identity, one community."]];
+let turn=-1,turnLeft=0;
+function startMeeting(){turn=0;turnLeft=0;chime()}
+function summit(dt){const here3=!!room&&room.type=="ASEAN hall";if(!here3){turn=-1;speech.visible=false;return}
+ if(turn<0){speech.visible=false;return}$("act").hidden=true;if(!paused&&(turnLeft-=dt)<=0){if(turnLeft<0&&turn>=agenda.length){turn=-1;chime();return say("The meeting is adjourned.")}const[n,line]=agenda[turn],seat=seats.find(o=>o.name==n);speech.material.map=bubbleTex(line);speech.position.set(RX+seat.x*.8,34,HZ+seat.z*.8);speech.scale.set(40,17,1);speech.visible=true;say(n+": "+line);tone(520,.1,"sine");turn++;turnLeft=4}}
 function world(){
  festivals(.016);money2();
  if(!paused)nature(.016);
@@ -1000,7 +1029,7 @@ function draw(){
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();heavens();homeLife();busLife();lookAround();highland();warLife(.016);
+ world();heavens();homeLife();busLife();lookAround();highland();warLife(.016);summit(.016);
  ren.render(scene,cam);
  drawHud();
  if(!(room&&room.type=="War"))$("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, ${cash(money)}${damage?", damage "+damage+"%":""}`;
