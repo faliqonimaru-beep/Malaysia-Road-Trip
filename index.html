@@ -98,20 +98,24 @@ const sumatra=shapeOf([[95.3,5.6],[97.5,5.2],[99,3.8],[100.3,2.4],[101.5,1.7],[1
 const java=shapeOf([[105.2,-6],[106.85,-5.9],[110,-6.7],[112.8,-6.95],[114.45,-7.8],[114.3,-8.7],[108,-7.8],[105.2,-6.8]]);
 const bali=shapeOf([[114.65,-8.1],[115.2,-8.05],[115.7,-8.35],[115.3,-8.85],[115.05,-8.7]]);
 const penang=shapeOf([[99.98,5.55],[100.22,5.56],[100.34,5.45],[100.33,5.28],[100.24,5.17],[100.02,5.2],[99.93,5.37]]);
-const region=o=>{const lat=7-o.y/K,lon=o.x/K+99.8;return lat<-4?(lon>114.55?4:3):o.x>6.8*K?1:lat<5.5-(lon-98)*.78?2:0};
+const fredome=shapeOf([[106.4,9.6],[107.6,8.9],[109.2,9.3],[110.6,9.9],[111,11.2],[110.3,12.1],[110.9,13.6],[109.6,14.5],[108.2,13.9],[106.9,14.1],[106.2,12.6],[107,11.4]]);
+const snowStates=[["Stallone",shapeOf([[106.9,14.08],[108.2,13.88],[108.3,12.7],[106.3,12.65]])],["Wenchester",shapeOf([[108.3,12.7],[108.2,13.88],[109.6,14.48],[110.85,13.6],[110.4,12.3]])]];
+let snowPaths=null,snowing=false;
+const stateAt=p=>{snowPaths||(snowPaths=snowStates.map(([n,pts])=>[n,pathOf(pts)]));const hit=snowPaths.find(q=>g.isPointInPath(q[1],p.x,p.y));return hit?hit[0]:null};
+const region=o=>{const lat=7-o.y/K,lon=o.x/K+99.8;return lat>8&&lon>105?5:lat<-4?(lon>114.55?4:3):o.x>6.8*K?1:lat<5.5-(lon-98)*.78?2:0};
 const east=region,C={};
 const rivers=[["Sungai Perak",[101.35,5.4],[101,4.9],[100.95,4.2],[100.75,3.9]],["Sungai Pahang",[102.45,4],[102.4,3.45],[102.9,3.5],[103.43,3.53]],["Sungai Kelantan",[102.12,5.2],[102.14,5.7],[102.2,6.18]],["Sungai Klang",[101.82,3.3],[101.55,3.02],[101.33,3]],["Sungai Kinabatangan",[116.9,5.2],[117.8,5.45],[118.65,5.55]],["Sungai Rajang",[113.6,2],[112.4,2.05],[111.45,2.7]]].map(([name,...pts])=>({name,pts:pts.map(a=>P(...a))}));
-[["Kangar",100.27,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Butterworth",100.52,5.4,"Ferry and bridge to the island"],["Penang",100.2,5.41,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"],["Hat Yai",100.47,7,"Fried chicken at the night market"],["Surat Thani",99.33,9.1,"Gateway to the islands"],["Phuket",98.4,7.89,"Beaches and Big Buddha"],["Hua Hin",99.9,12.55,"Seaside town"],["Bangkok",100.55,13.75,"Sawasdee! Try pad thai"],["Singapore",103.85,1.25,"Chicken rice by the Merlion"],["Bandar Seri Begawan",114.94,4.72,"Visit Kampong Ayer"],["Medan",98.75,3.55,"Durian from Ucok"],["Lake Toba",99.05,2.7,"The great volcanic lake"],["Jakarta",106.85,-6.2,"Nasi goreng time"],["Yogyakarta",110.37,-7.75,"Borobudur is near"],["Surabaya",112.75,-7.3,"City of heroes"],["Denpasar",115.2,-8.65,"Welcome to Bali"],["Ubud",115.3,-8.42,"Rice terraces and temples"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
+[["Kangar",100.27,6.44,"Perlis Harumanis mangoes"],["Alor Setar",100.37,6.12,"Paddy fields all around"],["Fredome City",108.5,11.5,"Long live the crown!"],["Kingsbridge",107.5,10.1,"Cobbled lanes by the bridge"],["Port Regent",110,10.4,"Ships and old warehouses"],["Ashford",107.3,13,"Manor gardens"],["Queenstown",109.8,13.3,"Home of the royal guard"],["Stallone",107.4,13.6,"Hot cocoa by the fire"],["Wenchester",109.4,13.85,"Snow on the old cathedral town"],["Butterworth",100.52,5.4,"Ferry and bridge to the island"],["Penang",100.2,5.41,"Time for char kway teow"],["Ipoh",101.08,4.6,"Order the bean sprout chicken"],["Kuala Lumpur",101.69,3.14,"Nasi lemak by the Twin Towers"],["Seremban",101.94,2.73,"Siew pau stop"],["Melaka",102.25,2.22,"Chicken rice balls"],["Johor Bahru",103.73,1.52,"Laksa Johor"],["Mersing",103.8,2.43,"Gateway to Tioman"],["Kuantan",103.32,3.81,"Patin tempoyak"],["Kuala Terengganu",103.11,5.31,"Keropok lekor"],["Kota Bharu",102.25,6.11,"Nasi kerabu"],["Gua Musang",101.97,4.88,"Limestone hills"],["Gerik",101.13,5.43,"Watch for elephants"],["Kuching",110.35,1.55,"Sarawak laksa time"],["Sibu",111.83,2.3,"Try kampua mee"],["Bintulu",113.04,3.17,"Fresh belacan"],["Miri",113.99,4.4,"Gateway to Mulu"],["Kota Kinabalu",116.08,5.98,"Sunset by the sea"],["Kundasang",116.55,5.98,"Cool air below Mount Kinabalu"],["Sandakan",118.05,5.84,"Say hello to the orangutans"],["Tawau",117.89,4.27,"Cocoa country"],["Hat Yai",100.47,7,"Fried chicken at the night market"],["Surat Thani",99.33,9.1,"Gateway to the islands"],["Phuket",98.4,7.89,"Beaches and Big Buddha"],["Hua Hin",99.9,12.55,"Seaside town"],["Bangkok",100.55,13.75,"Sawasdee! Try pad thai"],["Singapore",103.85,1.25,"Chicken rice by the Merlion"],["Bandar Seri Begawan",114.94,4.72,"Visit Kampong Ayer"],["Medan",98.75,3.55,"Durian from Ucok"],["Lake Toba",99.05,2.7,"The great volcanic lake"],["Jakarta",106.85,-6.2,"Nasi goreng time"],["Yogyakarta",110.37,-7.75,"Borobudur is near"],["Surabaya",112.75,-7.3,"City of heroes"],["Denpasar",115.2,-8.65,"Welcome to Bali"],["Ubud",115.3,-8.42,"Rice terraces and temples"]].forEach(([n,a,b,f])=>C[n]={n,f,...P(a,b)});
 const roads=[];
-["Kangar,Alor Setar,Butterworth,Ipoh,Kuala Lumpur,Seremban,Melaka,Johor Bahru,Mersing,Kuantan,Kuala Terengganu,Kota Bharu,Gua Musang,Kuala Lumpur,Kuantan","Butterworth,Gerik,Kota Bharu","Butterworth,Penang","Kuching,Sibu,Bintulu,Miri,Bandar Seri Begawan,Kota Kinabalu,Kundasang,Sandakan,Tawau","Kangar,Hat Yai,Surat Thani,Hua Hin,Bangkok","Surat Thani,Phuket","Johor Bahru,Singapore","Medan,Lake Toba","Jakarta,Yogyakarta,Surabaya","Denpasar,Ubud"].forEach(s=>{const a=s.split(",");for(let i=1;i<a.length;i++)roads.push([C[a[i-1]],C[a[i]]])});
+["Kangar,Alor Setar,Butterworth,Ipoh,Kuala Lumpur,Seremban,Melaka,Johor Bahru,Mersing,Kuantan,Kuala Terengganu,Kota Bharu,Gua Musang,Kuala Lumpur,Kuantan","Butterworth,Gerik,Kota Bharu","Butterworth,Penang","Kingsbridge,Fredome City,Ashford,Queenstown,Fredome City,Port Regent,Kingsbridge","Ashford,Stallone,Wenchester,Queenstown","Kuching,Sibu,Bintulu,Miri,Bandar Seri Begawan,Kota Kinabalu,Kundasang,Sandakan,Tawau","Kangar,Hat Yai,Surat Thani,Hua Hin,Bangkok","Surat Thani,Phuket","Johor Bahru,Singapore","Medan,Lake Toba","Jakarta,Yogyakarta,Surabaya","Denpasar,Ubud"].forEach(s=>{const a=s.split(",");for(let i=1;i<a.length;i++)roads.push([C[a[i-1]],C[a[i]]])});
 const land=new Path2D();coast.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath();borneo.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath();
-for(const c15 of[thai,singapore,sumatra,java,bali,penang]){c15.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath()}
-const polys=[coast,borneo,thai,singapore,sumatra,java,bali,penang],pathOf=pts=>{const q=new Path2D();pts.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));q.closePath();return q};
+for(const c15 of[thai,singapore,sumatra,java,bali,penang,fredome]){c15.forEach((p,i)=>i?land.lineTo(p.x,p.y):land.moveTo(p.x,p.y));land.closePath()}
+const polys=[coast,borneo,thai,singapore,sumatra,java,bali,penang,fredome],pathOf=pts=>{const q=new Path2D();pts.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));q.closePath();return q};
 const c=document.getElementById("c"),g=document.createElement("canvas").getContext("2d"),mm=document.getElementById("map").getContext("2d");
 const $=id=>document.getElementById(id);
 function segDist(p,[a,b]){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
 const car={x:C["Kuala Lumpur"].x,y:C["Kuala Lumpur"].y,a:-2,v:0,st:0,slip:0,h:0};
-const stats=[[230,520],[260,560],[220,520],[220,500],[130,380],[120,400],[250,440],[250,540],[290,600],[230,520],[160,440]];
+const stats=[[230,520],[260,560],[220,520],[220,500],[130,380],[120,400],[250,440],[250,540],[290,600],[230,520],[160,440],[180,380]];
 let view=false,over=0,limit=60;
 function limits(dt,road){const town=Object.values(C).some(k=>Math.hypot(k.x-car.x,k.y-car.y)<500);limit=town?60:roads.slice(0,7).some(r=>segDist(car,r)<38)?110:90;
  const fast=road&&Math.abs(car.v)*.26>limit+5;over=fast?over+dt:Math.min(0,over+dt);
@@ -144,7 +148,7 @@ function update(dt){
  if(boat){sail(dt);return}
  if(ride){travel(dt);return}
  const road=roads.some((r,i)=>segDist(car,r)<(i<7?62:40))||car.h>5;
- const[acc,top]=stats[mine],wet=rain.visible?.55:1,max=road?top:220;
+ const[acc,top]=stats[mine],wet=snowing?.45:rain.visible?.55:1,max=road?top:220;
  if(keys.u)car.v+=(boost?1.4:1)*acc*Math.max(.12,1-(car.v/top)**2)*dt;
  if(keys.d)car.v-=(car.v>0?430*wet:150)*dt;
  if(keys.h)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),200*dt);
@@ -219,7 +223,7 @@ for(const[city,info,wall,top]of[["Kuala Terengganu","Crystal Mosque","#cfe9f2","
 let seed=0;for(const k of Object.values(C))for(let i=0;i<5;i++){const col=["#e8b04b","#e57f84","#6fb7a8","#8aa7d8","#f1e0b0"][seed++%5];building(k.n,24,"Shophouse in "+k.n,m=>{block(m,32,30+seed%3*14,30,col);add(box(36,4,34),lit("#a4452f"),0,32+seed%3*14,0,m)})}
 const airports=[],planeM=lit("#f4f4f4"),red=lit("#c8102e");
 function jet(){const m=new THREE.Group();add(box(90,14,14),planeM,0,0,0,m);add(cone(7,18).rotateZ(-Math.PI/2),red,54,0,0,m);add(box(20,2,110),planeM,0,-2,0,m);add(box(10,2,40),planeM,-40,2,0,m);add(box(14,22,2),red,-40,14,0,m);return m}
-for(const n of["Kuala Lumpur","Penang","Johor Bahru","Kota Bharu","Kuching","Sibu","Miri","Kota Kinabalu","Sandakan","Tawau","Bangkok","Phuket","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar"]){const p=spot(C[n],220,130)||{x:C[n].x,y:C[n].y+200};
+for(const n of["Kuala Lumpur","Penang","Johor Bahru","Kota Bharu","Kuching","Sibu","Miri","Kota Kinabalu","Sandakan","Tawau","Bangkok","Phuket","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar","Fredome City"]){const p=spot(C[n],220,130)||{x:C[n].x,y:C[n].y+200};
  airports.push({n,...p});solids.push({x:p.x,y:p.y-55,r:30,info:n+" airport terminal"});
  add(box(260,1,60),asphalt,p.x,1.8,p.y);for(let x=-110;x<=110;x+=40)add(box(20,.5,4),white,p.x+x,2.8,p.y);
  add(box(90,26,30),lit("#dfe6ec"),p.x,13,p.y-55);add(cyl(7,9,70),lit("#ddd"),p.x+65,35,p.y-55);add(box(22,14,22),lit("#35506b"),p.x+65,76,p.y-55);
@@ -246,7 +250,7 @@ for(const k of Object.values(C)){const before=solids.length;
  const r=new THREE.Group();r.position.set(p.x+14,0,p.y+34);scene.add(r);add(box(6,14,8),lit("#2a9d8f"),0,11,0,r);add(new THREE.SphereGeometry(4,8,6),lit("#c68642"),0,22,0,r);for(const z of[-2,2])add(box(3,5,3),lit("#223"),0,2.5,z,r)}
 const tufts=new THREE.InstancedMesh(new THREE.ConeGeometry(3,9,4).translate(0,4,0),lit("#4f9a3a"),900),spots=Array.from({length:900},()=>({x:Math.random()*700,z:Math.random()*700,px:1e9,pz:0})),dummy=new THREE.Object3D();
 tufts.frustumCulled=false;scene.add(tufts);
-function grass(){let changed=false;spots.forEach((t,i)=>{const x=t.x+Math.round((car.x-t.x)/700)*700,z=t.z+Math.round((car.y-t.z)/700)*700;if(x===t.px&&z===t.pz)return;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(o=>segDist(p,o)>60);dummy.position.set(x,0,z);dummy.scale.setScalar(ok?1:0);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);changed=true});if(changed)tufts.instanceMatrix.needsUpdate=true}
+function grass(){let changed=false;spots.forEach((t,i)=>{const x=t.x+Math.round((car.x-t.x)/700)*700,z=t.z+Math.round((car.y-t.z)/700)*700;if(x===t.px&&z===t.pz)return;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(o=>segDist(p,o)>60)&&!stateAt(p);dummy.position.set(x,0,z);dummy.scale.setScalar(ok?1:0);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);changed=true});if(changed)tufts.instanceMatrix.needsUpdate=true}
 const drops=new Float32Array(3600).map((v,i)=>i%3==1?Math.random()*200:Math.random()*500-250),rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute("position",new THREE.BufferAttribute(drops,3));
 const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:"#cfe4ff",size:2.5}));rain.frustumCulled=false;scene.add(rain);
 const skies={Sunset:["#1d2158","#ffc27a",2600,.7,1],Sunny:["#3f8fe0","#cdeeff",3300,.85,.9],Rain:["#3d4652","#8d99a6",1300,.65,.25],Night:["#02030c","#1b2347",1600,.3,.15]};
@@ -313,7 +317,7 @@ $("turn").onclick=$("turn2").onclick=()=>{turned=!turned;for(const k in keys)key
 addEventListener("resize",layout);layout();
 c.addEventListener("pointerdown",e=>{const r=c.getBoundingClientRect();const rot=$("game").classList.contains("turned"),u=rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,v=rot?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height;ray.setFromCamera({x:u*2-1,y:1-v*2},cam);const hit=ray.intersectObjects(picks,true)[0];if(hit){let m=hit.object;while(!picks.includes(m))m=m.parent;m.userData.hop=1;say(m.userData.info);chime()}});
 // name, body length, width, height, cabin length, cabin x, cabin height
-const kinds=[["Hatchback",30,18,8,18,-4,9],["Sedan",38,18,7,17,-2,8],["SUV",36,20,10,24,-4,10],["Pickup truck",40,19,9,13,3,10],["Lorry",54,22,6,13,19,18],["Express bus",70,22,24,0,0,0],["Kapcai motorbike",18,4,6,0,0,0],["Taxi",38,18,7,17,-2,8],["Police car",38,18,7,17,-2,8],["Ambulance",44,20,16,10,17,8],["Fire engine",58,22,14,14,21,10]];
+const kinds=[["Hatchback",30,18,8,18,-4,9],["Sedan",38,18,7,17,-2,8],["SUV",36,20,10,24,-4,10],["Pickup truck",40,19,9,13,3,10],["Lorry",54,22,6,13,19,18],["Express bus",70,22,24,0,0,0],["Kapcai motorbike",18,4,6,0,0,0],["Taxi",38,18,7,17,-2,8],["Police car",38,18,7,17,-2,8],["Ambulance",44,20,16,10,17,8],["Fire engine",58,22,14,14,21,10],["Vintage car",36,17,6,13,-7,12]];
 function makeCar(col,i){const[n,l,w,h,cl,cx,ch]=kinds[i%kinds.length],m=new THREE.Group(),dark=lit("#111"),bike=w<10,paint=lit({Taxi:"#c81e2e","Police car":"#f2f4f8",Ambulance:"#f7f7f7","Fire engine":"#d11f1f"}[n]||col);
  add(box(l,h,w),paint,0,5+h/2,0,m);
  if(cl){add(box(cl,ch,w-2),lit("#9de"),cx,5+h+ch/2,0,m);add(box(cl-3,2,w-1),paint,cx-1,6+h+ch,0,m)}
@@ -326,6 +330,7 @@ function makeCar(col,i){const[n,l,w,h,cl,cx,ch]=kinds[i%kinds.length],m=new THRE
  if(n=="Police car")add(box(l+.5,3,w+.5),lit("#1b3f9e"),0,10,0,m);
  if(n=="Ambulance"){add(box(l+.5,3,w+.5),lit("#e01b24"),0,13,0,m);for(const z of[-w/2-.4,w/2+.4]){add(box(8,2.5,.5),lit("#e01b24"),-8,18,z,m);add(box(2.5,8,.5),lit("#e01b24"),-8,18,z,m)}}
  if(n=="Fire engine"){for(const z of[-5,5])add(box(44,1.5,1.5),lit("#ddd"),-8,23,z,m);for(let x=-28;x<14;x+=6)add(box(1,1,10),lit("#ddd"),x,23,0,m)}
+ if(n=="Vintage car"){const trim2=lit("#141414");add(box(12,7,11),paint,14,13,0,m);add(box(2,9,12),lit("#d9b44a"),20.5,12,0,m);for(const z of[-w/2-2,w/2+2]){add(box(20,1.5,4),trim2,0,6,z,m);for(const x of[-12,12])add(box(13,2,5),trim2,x,11,z,m);add(new THREE.SphereGeometry(2,8,6),lit("#d9b44a"),21,15,z*.6,m)}}
  m.userData.lamps=[];if(/Police|Ambulance|Fire/.test(n))[["#2a6bff",-4],["#ff2a2a",4]].forEach(([c2,z])=>m.userData.lamps.push(add(box(6,4,6),new THREE.MeshBasicMaterial({color:c2}),cx,(cl?8+h+ch:7+h),z,m)));
  m.traverse(o=>o.castShadow=o.receiveShadow=true);return m}
 const me=new THREE.Group();scene.add(me);let mine=0,body=makeCar("#ff6a00",0);me.add(body);
@@ -337,7 +342,7 @@ const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
 function phone(app="home"){if(room&&room.type=="War")return say("There are no mobile phones in 1941.");const back="<br>"+B("home","Apps");let h="";
  if(app=="home")h="<h3>My phone</h3>"+["bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
  if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet ${cash(money)}<br>Savings ${cash(savings)}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
- if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+B("go:ASEAN hall","ASEAN meeting")+mts.map(m=>B("go:"+m.n,m.n)).join(""))+back;
+ if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+B("go:ASEAN hall","ASEAN meeting")+mts.filter(m=>!m.far).map(m=>B("go:"+m.n,m.n)).join(""))+(region(car)==5?B("go:Castle Hill","Castle Hill"):"")+back;
  if(app=="wx")h="<h3>Weather</h3>"+["Auto","Sunset","Sunny","Rain","Night"].map(n=>B("wx:"+n,n)).join("")+back;
  if(app=="radio")h=`<h3>Radio</h3><p>${radio==4?"Playing my songs":radio?"Playing station "+radio:"Off"}</p>`+[1,2,3].map(n=>B("fm:"+n,"Station "+n)).join("")+B("fm:0","Off")+mySongs()+back;
  if(app=="msg")h=`<h3>Messages</h3><p><b>Boss:</b> Please drive to ${goal.n}. RM 500 on arrival.</p><p><b>Neighbour:</b> ${home?"Your house in "+home+" is safe.":"Houses are RM 1,000. Come see!"}</p><p><b>Workshop:</b> ${damage?"Your car has "+damage+"% damage.":"Your car looks fine."}</p>`+back;
@@ -346,6 +351,7 @@ function closePhone(){$("ph").hidden=true;paused=false}
 $("phone").onclick=()=>{wake();phone()};
 $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act.split(":");
  if(k=="close")return closePhone();
+ if(k=="car")return pickCar(v);if(k=="mp")return lobby(v);
  if(k=="cus")return clearCustoms(v);
  if(k=="war")return startWar();
  if(k=="bus")return takeBus(v);
@@ -464,7 +470,7 @@ function junctions(dt){car.h=liftAt(car,car.a,car.h);
   if(near2&&l.s<0&&s>=0&&p==0&&Math.abs(car.v)>40&&!(sounding&&mine>=8)){money=Math.max(0,money-50);track("Red light fine");tone(1200,.15);say("You ran a red light. RM 50 fine.")}l.s=near2?s:-1}
  for(const t of tolls){const dx=car.x-t.x,dy=car.y-t.y,side=Math.abs(dy*t.ux-dx*t.uy)<70&&Math.abs(dx*t.ux+dy*t.uy)<80?Math.sign(dx*t.ux+dy*t.uy):0;if(side&&t.side&&side!=t.side){money=Math.max(0,money-2);track("Toll");tone(1500,.1,"sine");say("Toll paid: RM 2.")}t.side=side}}
 // ports and boat
-for(const n of["Kuala Lumpur","Penang","Melaka","Johor Bahru","Kuantan","Kuching","Kota Kinabalu","Miri","Sandakan","Phuket","Bangkok","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar"]){const k=C[n];let best;
+for(const n of["Kuala Lumpur","Penang","Melaka","Johor Bahru","Kuantan","Kuching","Kota Kinabalu","Miri","Sandakan","Phuket","Bangkok","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar","Port Regent"]){const k=C[n];let best;
  for(const poly of polys)poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((k.x-a.x)*dx+(k.y-a.y)*dy)/(dx*dx+dy*dy))),x=a.x+dx*t,y=a.y+dy*t,d=Math.hypot(x-k.x,y-k.y);if(!best||d<best.d){let nx=-dy,ny=dx;const l=Math.hypot(nx,ny);nx/=l;ny/=l;if(g.isPointInPath(land,x+nx*30,y+ny*30)){nx=-nx;ny=-ny}best={x,y,d,nx,ny}}});
  const{x,y,nx,ny}=best,an=Math.atan2(ny,nx),name=n=="Kuala Lumpur"?"Port Klang":n+" Port";ports.push({name,x,y,sx:x+nx*170,sy:y+ny*170,an});
  add(box(170,4,30),lit("#8a6a45"),x+nx*55,3,y+ny*55).rotation.y=-an;for(let i=0;i<5;i++)add(box(24,14,14),lit(["#c8102e","#1d70b8","#e0a020","#2a9d8f","#777"][i]),x-nx*30-ny*(i*28-56),8,y-ny*30+nx*(i*28-56));
@@ -544,7 +550,7 @@ function answer(i){if(answered)return;answered=true;const[,a,right]=quiz[qn%quiz
 let net=null,netAt=0,sayId=0,sayWhat=0,joined=0;
 const others=new Map(),chat=["Hello!","Follow me!","Jom makan!","Nice driving!"],paint=["#2a6bff","#22b455","#b04ad9","#ffd000","#ff4d9d","#00bcd4","#ffffff","#222222"];
 if(window.claude&&window.claude.use)window.claude.use("room").then(r=>{net=r}).catch(()=>{});
-$("say").onclick=()=>{if(!net)return say("Multiplayer works on the shared Claude link, not here.");sayWhat=sayId++%chat.length;say("You said: "+chat[sayWhat])};
+const greet=()=>{sayWhat=sayId++%chat.length;say("You said: "+chat[sayWhat])};
 function friends(dt){if(!net){$("say").textContent="Multiplayer";return}
  if((netAt-=dt)<0){netAt=.1;net.presence({x:Math.round(car.x),y:Math.round(car.y),a:+car.a.toFixed(2),h:Math.round(car.h+alt),k:mine,m:flight?2:boat?1:0,i:room?1:0,s:sayId,w:sayWhat}).catch(()=>{})}
  const here=new Set();
@@ -666,7 +672,7 @@ for(const x of[-32,-10,26])for(const z of[-12,-5,5,12]){bx(3,13,6,"#7a1f3d",x,15
 bx(5,12,7,"#223",39,15,8);bx(5,5,5,"#c68642",39,24,8);bx(3,6,9,"#111",45,17,8);
 // the plane cabin gets end walls and windows on the far side, so there is something to see all round
 for(const x of[-55,55])cab(1,28,30,"#d5d9e0",x,14,0);cab(1,20,9,"#8a93a0",54,10,0);for(let x=-40;x<=40;x+=20)cab(7,9,.6,"#a9d4ff",x,17,-14.3);
-$("bus").onclick=()=>{if(!here2)return;wake();const from=here2.mt?"Kuala Lumpur":here2.city,reach=linked(C[from]);$("ph").innerHTML=`<h3>${here2.name}</h3><p>Ticket RM 10</p>`+Object.values(C).filter(k=>(k!==C[from]||here2.mt)&&reach.has(k)).map(k=>B("bus:"+k.n,k.n)).join("")+(east(car)?"":mts.filter(m=>m!==here2.mt).map(m=>B("bus:"+m.n,m.n)).join(""))+"<br>"+B("close","Cancel");$("ph").hidden=false;paused=true;for(const k in keys)keys[k]=false};
+$("bus").onclick=()=>{if(!here2)return;wake();const from=here2.mt?"Kuala Lumpur":here2.city,reach=linked(C[from]);$("ph").innerHTML=`<h3>${here2.name}</h3><p>Ticket RM 10</p>`+Object.values(C).filter(k=>(k!==C[from]||here2.mt)&&reach.has(k)).map(k=>B("bus:"+k.n,k.n)).join("")+(east(car)?"":mts.filter(m=>m!==here2.mt&&!m.far).map(m=>B("bus:"+m.n,m.n)).join(""))+"<br>"+B("close","Cancel");$("ph").hidden=false;paused=true;for(const k in keys)keys[k]=false};
 function takeBus(n){if(!here2)return closePhone();if(money<10){closePhone();return say("A ticket costs RM 10.")}money-=10;track("Bus ticket");const hill2=mts.find(m=>m.n==n),from=here2.mt?"Kuala Lumpur":here2.city,prev=linked(C[from]),path=[];for(let k=hill2?C["Kuala Lumpur"]:C[n];k;k=prev.get(k))path.unshift(k);
  if(hill2)path.push(...hill2.route.slice(1));if(here2.mt)path.splice(0,0,...here2.mt.route.slice().reverse().slice(0,-1));
  ride={path,i:1,seat:true,to:n};car.x=path[0].x;car.y=path[0].y;car.a=Math.atan2(path[1].y-car.y,path[1].x-car.x);car.st=car.slip=0;lookX=lookY=0;closePhone();say("Bus to "+n+". Swipe to look around.")}
@@ -759,7 +765,7 @@ function paintMap(x,scale,ox,oy,w,h,full){x.save();x.beginPath();x.rect(ox,oy,w,
  const poly=(pts,col,width,dash=[])=>{if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=width*px;x.setLineDash(dash.map(d=>d*px));x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.setLineDash([])};
  roads.forEach((r,i)=>poly(r,"#101820",i<7?8:6));roads.forEach((r,i)=>poly(r,i<7?"#ffc857":"#e8ecef",i<7?4:2.5));for(const m of mts)poly(m.route.slice(1),"#e8ecef",2);
  for(const v of rivers)poly(v.pts,"#3fa9d6",3);
- x.fillStyle="#8a7a3a";x.fill(pathOf(brunei));
+ x.fillStyle="#8a7a3a";x.fill(pathOf(brunei));x.fillStyle="#cfe0ee";for(const[,pts]of snowStates)x.fill(pathOf(pts));
  poly(route,"#1a0530",10);poly(route,"#ff4f9a",6);poly(hop,"#ff4f9a",4,[9,8]);
  const dot=(p,col,r)=>{x.fillStyle=col;x.strokeStyle="#111";x.lineWidth=2*px;x.beginPath();x.arc(p.x,p.y,r*px,0,7);x.fill();x.stroke()};
  for(const p of ports)dot(p,"#4aa8ff",4);for(const p of airports)dot(p,"#ffffff",4);if(heist&&heist.at)dot(heist.at,"#ff2a2a",7);for(const o of others.values())dot(o,o.col,6);
@@ -879,6 +885,7 @@ const menuSeen=()=>$("menu").hidden&&$("ph").hidden;
 // culture of each country
 const shows=[];
 const cultures=[["Penang","Penang heritage",["Apa khabar?","Jom makan laksa!"],["George Town is a UNESCO World Heritage city.","Try asam laksa and char kway teow.","Clan houses and street art fill the old town."],["#e63946","#f4c430"]],
+ ["Fredome City","Fredome",["Good day!","Long live the crown!","Lovely weather!"],["Fredome is an imaginary island kingdom.","Afternoon tea and marching bands are national habits.","Vintage cars are still everyday transport."],["#6a1b2d","#e0b020"]],
  ["Kuala Lumpur","Malaysia",null,["Greet with a salam.","Wau kites and wayang kulit are traditional arts.","Open houses welcome everyone at festivals."],["#d4a017","#1d4f91"]],
  ["Bangkok","Thailand",["Sawasdee!","Khop khun!","Sabai dee mai?"],["Greet with a wai, palms together.","Khon is a masked dance drama.","Songkran is the water festival. Loy Krathong floats lanterns."],["#e0b020","#8a1c3c"]],
  ["Singapore","Singapore",["Shiok lah!","Makan already?","Can, can!"],["Chinese, Malay, Indian and other communities share the city.","Hawker culture is on the UNESCO heritage list.","Lion dances welcome the Lunar New Year."],["#e63946","#fff"]],
@@ -945,11 +952,63 @@ function railLife(){atStation=ride||room||flight||boat?null:halts.find(o=>Math.h
 // lane markings, roadside trees and traffic that stay around you on the big map
 {const m=new THREE.InstancedMesh(box(1,.5,1),new THREE.MeshBasicMaterial({color:"#ffffff"}),dashes.length),o=new THREE.Object3D(),col=new THREE.Color();dashes.forEach(([x,y,z,ry,w,d,c18],i)=>{o.position.set(x,y,z);o.rotation.y=ry;o.scale.set(w,1,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c18))});m.frustumCulled=false;scene.add(m)}
 const wander=trees.map(()=>({x:Math.random()*4200,z:Math.random()*4200,px:null,pz:null})),dum=new THREE.Object3D();let cursor=0,trafficAt=0;
-function follow(dt){let changed=false,budget=250;for(let n=0;n<wander.length&&budget>0;n++){const i=cursor=(cursor+1)%wander.length,t=wander[i],x=t.x+Math.round((car.x-t.x)/4200)*4200,z=t.z+Math.round((car.y-t.z)/4200)*4200;if(x===t.px&&z===t.pz)continue;budget--;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(r=>segDist(p,r)>95)&&riverDist(p)>60&&solids.every(q=>Math.hypot(q.x-x,q.y-z)>q.r+20)&&groundAt(p)==0;
+function follow(dt){let changed=false,budget=250;for(let n=0;n<wander.length&&budget>0;n++){const i=cursor=(cursor+1)%wander.length,t=wander[i],x=t.x+Math.round((car.x-t.x)/4200)*4200,z=t.z+Math.round((car.y-t.z)/4200)*4200;if(x===t.px&&z===t.pz)continue;budget--;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(r=>segDist(p,r)>95)&&riverDist(p)>60&&solids.every(q=>Math.hypot(q.x-x,q.y-z)>q.r+20)&&groundAt(p)==0&&!stateAt(p);
   for(const{m,y}of treeMeshes){dum.position.set(x,y,z);dum.scale.setScalar(ok?1:0);dum.updateMatrix();m.setMatrixAt(i,dum.matrix)}changed=true}
  if(changed)for(const{m}of treeMeshes)m.instanceMatrix.needsUpdate=true;
  if((trafficAt-=dt)<0&&!room&&!flight){trafficAt=.6;const near8=roads.filter(r=>segDist(car,r)<1200);if(near8.length){let moved=0;for(const t of traffic){if(moved>=6)break;if(t.x!==undefined&&Math.hypot(t.x-car.x,t.y-car.y)<3000)continue;const r=near8[Math.random()*near8.length|0],[a,b]=r,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),at=((car.x-a.x)*dx+(car.y-a.y)*dy)/len+(Math.random()<.5?-1:1)*(600+Math.random()*1800);if(at<0||at>len)continue;t.r=r;t.t=at/len;moved++}}}}
+// Fredome: an imaginary kingdom of colonial streets, vintage cars and a hilltop castle
+add(new THREE.ShapeGeometry(new THREE.Shape(fredome.map(p=>new THREE.Vector2(p.x,p.y)))).rotateX(Math.PI/2),flat("#7ba05b"),0,.08,0);
+lands.push(["Fredome","Crowns ",.2,pathOf(fredome)]);
+const cream=lit("#f3ead6"),slate=lit("#4a5568"),crest=lit("#e0b020");
+function facade(x,z,w,h,col){if(stateAt({x,y:z}))add(box(w+2,5,30),lit("#ffffff"),x,h+13,z);add(box(w,h,34),lit(col),x,h/2,z);add(box(w+4,4,38),cream,x,h+1,z);const r=add(box(w,9,28),slate,x,h+7,z);for(let i=-w/2+6;i<=w/2-6;i+=11){add(box(3,h-6,3),cream,x+i,(h-6)/2,z+19);for(let y=14;y<h-4;y+=15)add(box(5,8,1),glow("#2f4a63"),x+i+5.5,y,z+17.5)}add(cone(9,12,3),cream,x,h+14,z+17);for(const k of[-w/2,w/2]){add(cyl(.8,.8,20,6),slate,x+k,10,z+34);add(new THREE.SphereGeometry(3,8,6),glow("#ffd98a"),x+k,22,z+34)}}
+for(const n of["Fredome City","Kingsbridge","Port Regent","Ashford","Queenstown","Stallone","Wenchester"])for(let i=0;i<(n=="Fredome City"?10:5);i++){const p=spot(C[n],120,48);if(!p)continue;solids.push({...p,r:44,info:n+" colonial street"});facade(p.x,p.y,68,36+i%3*14,["#d9a679","#c7d3c0","#e8d4a2","#b7c4d8","#d8a3a0"][i%5])}
+place("Royal Palace",0,0,110,(x,z)=>{add(box(180,42,50),cream,x,21,z);add(box(56,60,62),cream,x,30,z);add(dome(27),crest,x,60,z);add(cyl(1,1,30,5),slate,x,100,z);add(box(20,12,1),glow("#6a1b2d"),x+10,110,z);for(let i=-84;i<=84;i+=12){add(cyl(2,2,36,8),lit("#ffffff"),x+i,18,z+33);add(box(5,9,1),glow("#2f4a63"),x+i+6,26,z+25.5)}for(const k of[-90,90]){add(cyl(16,16,62,12),cream,x+k,31,z);add(cone(20,30,12),slate,x+k,77,z)}for(let i=-100;i<=100;i+=10)add(box(1.5,12,1.5),crest,x+i,6,z+70)},{x:C["Fredome City"].x-380,y:C["Fredome City"].y});
+place("Clock Tower and Cathedral",0,0,70,(x,z)=>{add(box(46,52,90),lit("#c9c0ad"),x,26,z);const r2=add(cone(40,34,4).rotateY(Math.PI/4),slate,x,69,z);add(box(26,130,26),lit("#c9c0ad"),x,65,z+52);add(cone(20,64,4).rotateY(Math.PI/4),slate,x,162,z+52);add(new THREE.CircleGeometry(9,20),glow("#fff8e0"),x,108,z+65.6);add(new THREE.CircleGeometry(12,20),glow("#7a3b8f"),x,54,z+65.6)},{x:C["Fredome City"].x+360,y:C["Fredome City"].y});
+{const at6=P(108.45,12.35),m={n:"Castle Hill",f:"The royal castle above the clouds",x:at6.x,y:at6.y,R:900,H:520,rt:210,far:true};mts.push(m);add(new THREE.CylinderGeometry(m.rt,m.R,m.H,48),lit("#4d7a45"),m.x,m.H/2,m.y);
+ const a=C["Fredome City"],b=C.Ashford,dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((m.x-a.x)*dx+(m.y-a.y)*dy)/(dx*dx+dy*dy))),j={x:a.x+dx*t,y:a.y+dy*t},a0=Math.atan2(j.y-m.y,j.x-m.x);
+ const spiral=Array.from({length:70},(_,i)=>{const k=i/69,r=m.R-(m.R-m.rt+30)*k,q=a0+k*Math.PI*2.6;return{x:m.x+Math.cos(q)*r,y:m.y+Math.sin(q)*r}});m.route=[a,j,...spiral];for(let i=2;i<m.route.length;i++)slopeRoad(m.route[i-1],m.route[i]);
+ const stone=lit("#a9a49a"),H=m.H,up2=(w,h,d,x,z,mat=stone)=>add(box(w,h,d),mat,m.x+x,H+h/2,m.y+z);
+ for(const[x,z]of[[-90,-90],[90,-90],[-90,70],[90,70]]){add(cyl(22,24,100,12),stone,m.x+x,H+50,m.y+z);add(cone(28,46,12),lit("#6a1b2d"),m.x+x,H+123,m.y+z)}
+ up2(160,48,14,0,-90);up2(14,48,140,-90,-10);up2(14,48,140,90,-10);for(const k of[-56,56])up2(52,48,14,k,70);for(let i=-72;i<=72;i+=18)up2(9,9,16,i,-90).position.y=H+52;
+ up2(70,90,60,0,-35);add(cone(52,56,4).rotateY(Math.PI/4),lit("#6a1b2d"),m.x,H+118,m.y-35);add(cyl(1.2,1.2,44,5),crest,m.x,H+165,m.y-35);up2(22,13,1,11,-35,crest).position.y=H+180;sign("Fredome Castle",m.x,H+215,m.y,"#6a1b2d")}
+let styledAt=0;
+function styleTraffic(dt){if((styledAt-=dt)>0)return;styledAt=.7;traffic.forEach((t,i)=>{const old=region(t.r[0])==5;if(old===!!t.vintage)return;scene.remove(t.m);t.vintage=old;t.m=makeCar(old?["#6a1b2d","#1f3d2b","#1c2a4a","#e8dcc0"][i%4]:t.col,old?11:i%11);scene.add(t.m)})}
+// Stallone and Wenchester: snow country
+for(const[n,pts]of snowStates){add(new THREE.ShapeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p.x,p.y)))).rotateX(Math.PI/2),flat("#eef4fa"),0,.14,0);
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),spots2=[];for(let i=0;i<6000&&spots2.length<300;i++){const near9=C[n],p=i%2?{x:near9.x+Math.random()*3000-1500,y:near9.y+Math.random()*3000-1500}:{x:Math.min(...xs)+Math.random()*(Math.max(...xs)-Math.min(...xs)),y:Math.min(...ys)+Math.random()*(Math.max(...ys)-Math.min(...ys))};if(stateAt(p)==n&&roads.every(r=>segDist(p,r)>90)&&solids.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>q.r+25))spots2.push(p)}
+ for(const[geo,col,y]of[[new THREE.ConeGeometry(20,52,7),"#274d38",28],[new THREE.ConeGeometry(11,20,7),"#ffffff",46]]){const m=new THREE.InstancedMesh(geo,lit(col),spots2.length),o=new THREE.Object3D();spots2.forEach((p,i)=>{o.position.set(p.x,y,p.y);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;scene.add(m)}
+ for(let i=0;i<4;i++){const p=spot(C[n],110,14);if(!p)continue;solids.push({...p,r:14,info:"Snowman"});const snow=lit("#ffffff");add(new THREE.SphereGeometry(11,10,8),snow,p.x,10,p.y);add(new THREE.SphereGeometry(7,10,8),snow,p.x,25,p.y);add(cone(1.6,8,6).rotateX(Math.PI/2),lit("#ff8a2a"),p.x,26,p.y+9);add(cyl(5,5,8,10),lit("#20242c"),p.x,34,p.y)}
+ const c19=C[n];sign(n+" State",c19.x,150,c19.y,"#2a5a8a")}
+const flakes=new Float32Array(4500).map((v,i)=>i%3==1?Math.random()*220:Math.random()*600-300),flakeGeo=new THREE.BufferGeometry();flakeGeo.setAttribute("position",new THREE.BufferAttribute(flakes,3));
+const snowfall=new THREE.Points(flakeGeo,new THREE.PointsMaterial({color:"#ffffff",size:3.2}));snowfall.frustumCulled=false;snowfall.visible=false;scene.add(snowfall);
+let stateNow=null;
+function winter(){const now5=room?null:stateAt(car);if(now5!==stateNow){stateNow=now5;snowing=!!now5;if(now5)say("Welcome to "+now5+". Snow ahead, drive gently!");else rain.visible=sky1=="Rain"}
+ snowfall.visible=snowing&&!room;if(!snowing)return;rain.visible=false;sunDisc.visible=moon.visible=stars.visible=false;
+ const x=sky.getContext("2d"),q=x.createLinearGradient(0,0,0,256);q.addColorStop(0,sky1=="Night"?"#1a2436":"#8d9db2");q.addColorStop(.45,sky1=="Night"?"#3a475e":"#e4ebf3");x.fillStyle=q;x.fillRect(0,0,4,256);scene.background.needsUpdate=true;scene.fog.color.set(sky1=="Night"?"#3a475e":"#dbe4ee");scene.fog.far=1700;
+ const t=performance.now()/900;for(let i=0;i<4500;i+=3){flakes[i+1]-=.9;flakes[i]+=Math.sin(t+i)*.25;if(flakes[i+1]<0)flakes[i+1]=220}flakeGeo.attributes.position.needsUpdate=true;snowfall.position.set(cam.position.x,car.h+alt,cam.position.z)}
+// car picker, and multiplayer with a join code for ordinary browsers
+function openPanel(html){paused=true;for(const k in keys)keys[k]=false;$("ph").innerHTML=html+"<br>"+B("close","Close");$("ph").hidden=false}
+$("swap").onclick=()=>{if(flight||boat||ride)return say("Finish your trip first.");openPanel("<h3>Garage</h3>"+kinds.map((k,i)=>B("car:"+i,(k[0]=="Vintage car"?"&#9733; ":"")+k[0])).join(""))};
+function pickCar(i){mine=+i;me.remove(body);body=makeCar("#ff6a00",mine);me.add(body);closePhone();say("Now driving: "+kinds[mine][0])}
+let p2p=null;
+const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";sc.onload=ok;sc.onerror=no;document.head.append(sc)});
+function leaveRoom(why){if(p2p){try{p2p.peer.destroy()}catch(e){}p2p=null}net=null;for(const o of others.values())scene.remove(o.g2);others.clear();if(why)say(why)}
+async function joinRoom(hosting,code){leaveRoom();say("Connecting...");try{await loadPeer()}catch(e){return say("Multiplayer could not load. Check your internet.")}
+ const id="mrt-road-trip-"+code,peer=hosting?new window.Peer(id):new window.Peer(),room9=p2p={peer,code,hosting},seen=new Map(),links=new Set();let link=null;
+ const keep=(who,d)=>{if(d&&typeof d=="object")seen.set(who,{d,at:Date.now()})},fresh=()=>[...seen].filter(([,v])=>Date.now()-v.at<5000);
+ const adapter={peers:()=>fresh().map(([who,v])=>({peer:who,sameTab:false,kind:"viewer",presence:v.d})),presence:async d=>{
+  if(!hosting){if(link&&link.open)link.send(d);return}
+  for(const l of links)if(l.open)l.send({all:[["host",d],...fresh().filter(([who])=>who!==l.peer).map(([who,v])=>[who,v.d])]})}};
+ peer.on("error",e=>{if(p2p!==room9)return;leaveRoom(e&&e.type=="peer-unavailable"?"No game found with that code.":"Connection failed. Try again.")});
+ peer.on("open",()=>{if(p2p!==room9)return;if(hosting){net=adapter;say("Game ready. Your join code is "+code+".")}else{link=peer.connect(id);
+   link.on("open",()=>{net=adapter;say("Joined game "+code+".")});link.on("data",m=>{if(!m||!Array.isArray(m.all))return;seen.clear();for(const[who,d]of m.all.slice(0,8))keep(who,d)});link.on("close",()=>{if(p2p===room9)leaveRoom("The host left the game.")})}});
+ if(hosting)peer.on("connection",l=>{if(links.size>=7){l.on("open",()=>l.close());return}links.add(l);l.on("data",d=>keep(l.peer,d));l.on("close",()=>{links.delete(l);seen.delete(l.peer)})})}
+$("say").onclick=()=>{wake();if(net&&!p2p)return greet();
+ openPanel(p2p?`<h3>Play together</h3><p>Join code<br><b style="font-size:30px">${p2p.code}</b></p>${B("mp:hi","Say hi")}${B("mp:leave","Leave game")}`:`<h3>Play together</h3>${B("mp:host","Host a game")}<p>or enter a friend's code</p><input id="code" inputmode="numeric" maxlength="5" placeholder="12345" style="font-size:22px;width:110px;text-align:center"><br>${B("mp:join","Join")}`)};
+function lobby(v){if(v=="hi"){closePhone();return greet()}if(v=="leave"){closePhone();return leaveRoom("You left the game.")}
+ const code=v=="host"?String(10000+Math.random()*90000|0):$("code").value.trim();if(!/^\d{5}$/.test(code)){say("Enter the 5 digit code.");return}closePhone();joinRoom(v=="host",code)}
 function world(){
+ styleTraffic(.016);
  follow(.016);
  festivals(.016);money2();
  if(!paused)nature(.016);
@@ -1025,9 +1084,9 @@ function limitSign(n){const cv=document.createElement("canvas");cv.width=cv.heig
 const s60=limitSign(60),s90=limitSign(90),s110=limitSign(110);
 roads.forEach(([a,b],i)=>{for(const[from,to]of[[a,b],[b,a]]){const len=Math.hypot(to.x-from.x,to.y-from.y),ux=(to.x-from.x)/len,uy=(to.y-from.y)/len;if(len<1100)continue;
  for(const[d,mat,side]of[[520,i<7?s110:s90,1],[500,s60,-1]]){const x=from.x+ux*d+uy*(i<7?72:52)*side,z=from.y+uy*d-ux*(i<7?72:52)*side;add(cyl(1,1,30,6),white,x,15,z);const sp=new THREE.Sprite(mat);sp.scale.set(24,24,1);sp.position.set(x,38,z);scene.add(sp)}}});
-traffic.forEach((t,i)=>{t.m=makeCar(t.col,i);scene.add(t.m)});
+traffic.forEach((t,i)=>{t.m=makeCar(t.col,i%11);scene.add(t.m)});
 function swap(){if(flight||boat||ride)return;mine=(mine+1)%kinds.length;me.remove(body);body=makeCar("#ff6a00",mine);me.add(body);say("Now driving: "+kinds[mine][0])}
-$("swap").onclick=swap;addEventListener("keydown",e=>{if(e.key.toLowerCase()=="c"&&!e.repeat)swap()});
+addEventListener("keydown",e=>{if(e.key.toLowerCase()=="c"&&!e.repeat)swap()});
 const walkers=[],paving=lit("#c9b8a6"),stripe=lit("#fff");
 function person(data){const m=new THREE.Group(),legs=[];scene.add(m);const shirt=["#e63946","#2a9d8f","#f4a261","#6a4c93","#1d70b8","#fff"][walkers.length%6],skin=["#c68642","#e0ac69","#8d5524"][walkers.length%3];
  add(box(5,9,8),lit(shirt),0,15,0,m);add(new THREE.SphereGeometry(3.5,8,6),lit(skin),0,23,0,m);
@@ -1074,7 +1133,7 @@ function draw(){
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();heavens();homeLife();busLife();lookAround();highland();warLife(.016);summit(.016);railLife();
+ world();heavens();winter();homeLife();busLife();lookAround();highland();warLife(.016);summit(.016);railLife();
  ren.render(scene,cam);
  drawHud();
  if(!(room&&room.type=="War"))$("goal").innerHTML=`${flight?"Flying to":"Head to"}<b>${(flight?flight.to:goal).n}</b>${Math.round(Math.hypot((flight?flight.to:goal).x-car.x,(flight?flight.to:goal).y-car.y)/K*111)} km, ${cash(money)}${damage?", damage "+damage+"%":""}`;
