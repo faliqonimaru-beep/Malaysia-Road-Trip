@@ -40,7 +40,7 @@ canvas#c{touch-action:none}
 #board{left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;width:260px;text-align:center}
 #board button{margin:3px;padding:8px;font:700 14px Overpass,sans-serif}
 #enter,#act{left:50%;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}
-#enter{bottom:290px}#boat{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #boat{bottom:268px}#match{left:50%;bottom:345px;transform:translateX(-50%);z-index:1;width:max-content;color:var(--ink);font:700 16px Overpass,sans-serif}#act{bottom:100px}
+#enter{bottom:290px}#bus{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #bus{bottom:268px}#boat{left:50%;bottom:400px;transform:translateX(-50%);z-index:1;width:max-content;max-width:90%;color:var(--ink);font:700 16px Overpass,sans-serif}#game.wide #boat{bottom:268px}#match{left:50%;bottom:345px;transform:translateX(-50%);z-index:1;width:max-content;color:var(--ink);font:700 16px Overpass,sans-serif}#act{bottom:100px}
 #ph{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:250px;height:440px;max-height:90%;overflow:auto;background:#fff;color:#14202b;border:10px solid #111;border-radius:28px;padding:10px;box-sizing:border-box;text-align:center}
 #ph button{margin:4px;padding:10px;min-width:96px;border:0;border-radius:10px;background:#00684a;color:#fff;font:700 14px Overpass,sans-serif}
 #ph li{text-align:left;font-size:13px}
@@ -76,7 +76,7 @@ canvas#c{touch-action:none}
 <button id="fly" class="sign" hidden>Board a plane</button><div id="board" class="sign" hidden></div>
 <button id="buy" class="sign" hidden></button>
 <div id="ph" hidden></div><input type="file" id="songs" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
-<button id="boat" class="sign" hidden></button><button id="match" class="sign" hidden>Play a penalty shootout</button><button id="enter" class="sign" hidden></button><button id="act" class="sign" hidden></button>
+<button id="boat" class="sign" hidden></button><button id="bus" class="sign" hidden></button><button id="match" class="sign" hidden>Play a penalty shootout</button><button id="enter" class="sign" hidden></button><button id="act" class="sign" hidden></button>
 <button id="more" aria-label="All controls">☰</button>
 <div id="extra"><button id="addsong">Add songs</button><button id="turn">Landscape</button><button id="phone">Phone</button><button id="open">Menu</button><button id="view">Inside view</button><button id="fm">Radio: off</button><button id="cine">Cinema</button><button id="say">Multiplayer</button><button id="swap">Change car</button><button id="horn">Horn</button><button id="mute">Sound on</button></div>
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left">◀</button><button data-k="r" aria-label="Steer right">▶</button><button data-k="h" aria-label="Handbrake" style="font-size:14px">Drift</button></div>
@@ -129,6 +129,7 @@ function update(dt){
  if(flight){fly(dt);return}
  if(room){indoors(dt);return}
  if(boat){sail(dt);return}
+ if(ride){travel(dt);return}
  const road=roads.some((r,i)=>segDist(car,r)<(i<7?62:40));
  const[acc,top]=stats[mine],wet=rain.visible?.55:1,max=road?top:220;
  if(keys.u)car.v+=(boost?1.4:1)*acc*Math.max(.12,1-(car.v/top)**2)*dt;
@@ -212,7 +213,7 @@ for(const n of["Kuala Lumpur","Penang","Johor Bahru","Kota Bharu","Kuching","Sib
  const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:label(n+" Airport","#1d4f91","#fff")}));sg.scale.set(190,36,1);sg.position.set(p.x,105,p.y-55);scene.add(sg)}
 const k2=P(116.56,6.12);add(cone(230,420,7),lit("#6d7f78"),k2.x,205,k2.y);solids.push({...k2,r:190,info:"Mount Kinabalu, 4,095 m"});
 let flight=null,alt=0,here=null;
-$("fly").onclick=()=>{const b=$("board");b.hidden=!b.hidden;b.innerHTML="";if(!here)return;for(const to of airports)if(to!==here){const x=document.createElement("button");x.textContent=to.n;x.onclick=()=>{flight={to};seatView=true;b.hidden=true;car.v=0;car.a=Math.atan2(to.y-car.y,to.x-car.x);body.visible=false;plane.visible=true;say("Flying to "+to.n+". Steer with left and right.")};b.append(x)}};
+$("fly").onclick=()=>{const b=$("board");b.hidden=!b.hidden;b.innerHTML="";if(!here)return;for(const to of airports)if(to!==here){const x=document.createElement("button");x.textContent=to.n;x.onclick=()=>{flight={to};seatView=true;lookX=lookY=0;b.hidden=true;car.v=0;car.a=Math.atan2(to.y-car.y,to.x-car.x);body.visible=false;plane.visible=true;say("Flying to "+to.n+". Steer with left and right.")};b.append(x)}};
 function fly(dt){const to=flight.to,d=Math.hypot(to.x-car.x,to.y-car.y),want=Math.atan2(to.y-car.y,to.x-car.x),turn=(keys.r?1:0)-(keys.l?1:0),diff=Math.atan2(Math.sin(want-car.a),Math.cos(want-car.a));
  car.a+=turn?turn*1.2*dt:diff*Math.min(1,(d<2000?5:1)*dt);
  car.v=Math.min(car.v+700*dt,Math.min(2600,300+d));car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
@@ -246,7 +247,7 @@ function climate(dt){if(auto&&(nextWx-=dt)<0){const order=["Sunny","Sunset","Nig
 for(const b of $("wx").children)b.onclick=()=>weather(b.textContent);weather("Auto");
 function menu(on){paused=on;$("menu").hidden=!on;$("gohome").hidden=!home;if(vol)vol.gain.value=on?0:.02;for(const k in keys)keys[k]=false}
 $("open").onclick=()=>menu(true);$("play").onclick=()=>{wake();menu(false);$("play").textContent="Resume"};
-$("gohome").onclick=()=>{if(boat){say("Dock at a port first.");return menu(false)}const h=houses.find(h=>h.n==home);if(h&&east(h)!=east(car)){say("Your house is across the sea. Fly there first.")}else if(h){const k=C[home];car.x=k.x;car.y=k.y;car.v=0;say("Welcome home to "+home+".")}menu(false)};
+$("gohome").onclick=()=>{if(boat||ride){say("Finish your trip first.");return menu(false)}const h=houses.find(h=>h.n==home);if(h&&east(h)!=east(car)){say("Your house is across the sea. Fly there first.")}else if(h){const k=C[home];car.x=k.x;car.y=k.y;car.v=0;say("Welcome home to "+home+".")}menu(false)};
 $("buy").onclick=()=>{if(money<1000){say("Finish a trip to earn more money.");return}money-=1000;home=near.n;save();chime();say("The house in "+home+" is yours. Neighbour: Selamat datang!")};
 addEventListener("keydown",e=>{if(e.key=="Escape"||e.key.toLowerCase()=="p")menu(!paused)});
 function house(){near=houses.find(h=>Math.hypot(h.x-car.x,h.y-car.y)<150)||null;$("buy").hidden=!near||paused||!!flight;if(near)$("buy").textContent=near.n==home?"Your home":"Buy this house, RM 1,000";$("buy").disabled=!!near&&near.n==home}
@@ -331,6 +332,7 @@ function closePhone(){$("ph").hidden=true;paused=false}
 $("phone").onclick=()=>{wake();phone()};
 $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act.split(":");
  if(k=="close")return closePhone();
+ if(k=="bus")return takeBus(v);
  if(k=="add"){wake();return $("songs").click()}
  if(k=="play"){wake();stopSong();track4=+v;radio=4;return phone("radio")}
  if(k=="del"){stopSong();songs.splice(+v,1);track4=0;if(!songs.length&&radio==4)radio=0;keepSongs();return phone("radio")}
@@ -342,7 +344,7 @@ $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act
  if(k=="go"){goal=C[v]||molek;closePhone();return say("GPS set to "+v+".")}
  if(k=="wx"){weather(v);return closePhone()}
  if(k=="fm"){radio=+v;return phone("radio")}
- if(k=="sos"){closePhone();if(room||flight||boat||scene1)return say("999: help is already busy or you are indoors.");const r=roads.reduce((a,b)=>segDist(car,a)<segDist(car,b)?a:b);startAccident(car.x,car.y,r,1,true);return say("999: police and ambulance are on the way.")}
+ if(k=="sos"){closePhone();if(room||flight||boat||ride||scene1)return say("999: help is already busy or you are indoors.");const r=roads.reduce((a,b)=>segDist(car,a)<segDist(car,b)?a:b);startAccident(car.x,car.y,r,1,true);return say("999: police and ambulance are on the way.")}
  phone(k)};
 function track(why){const d=money-lastMoney;if(d){ledger.unshift((d>0?"+":"-")+"RM "+Math.abs(d)+" "+why);ledger.length=Math.min(ledger.length,8);lastMoney=money;bankSave()}}
 // enterable buildings
@@ -416,7 +418,7 @@ function honk(){for(const p of walkers)if(!p.cross&&Math.hypot(p.x-car.x,p.y-car
 function festival(dt){climate(dt);
  stadium=room||flight?null:stadiums.find(t=>Math.hypot(t.x-car.x,t.y-car.y)<190)||null;$("match").hidden=!stadium||paused;
  for(const f2 of fans)f2.m.position.y=f2.y+Math.max(0,Math.sin(performance.now()/200+f2.i))*5;
- for(const m of durians){m.rotation.y+=dt*2;if(!flight&&!room&&gap(car,{x:m.position.x,y:m.position.z})<8){money+=20;track("Durian");tone(880,.15,"triangle",0,.15);say("Durian collected. RM 20!");drop(m)}}
+ for(const m of durians){m.rotation.y+=dt*2;if(!flight&&!ride&&!room&&gap(car,{x:m.position.x,y:m.position.z})<8){money+=20;track("Durian");tone(880,.15,"triangle",0,.15);say("Durian collected. RM 20!");drop(m)}}
  const t=stadiums.find(t=>Math.hypot(t.x-car.x,t.y-car.y)<1500);if(t&&(sky1=="Night"||sky1=="Sunset")&&(boom-=dt)<0){boom=2.5;firework(t.x,t.y)}
  if((age+=dt)<1.8){for(let i=0;i<150;i++){vel[i][1]-=45*dt;for(let j=0;j<3;j++)sparks[i*3+j]+=vel[i][j]*dt}sparkGeo.attributes.position.needsUpdate=true}else works.visible=false}
 const lights=[],flyovers=[],ports=[],glow=c9=>new THREE.MeshBasicMaterial({color:c9});
@@ -598,9 +600,9 @@ c.addEventListener("pointermove",e=>{if(!finger||e.pointerId!=finger.id)return;l
 for(const ev of["pointerup","pointercancel"])c.addEventListener(ev,e=>{if(finger&&e.pointerId==finger.id)finger=null});
 const upAxis=new THREE.Vector3(0,1,0);
 function lookAround(){lookX=Math.atan2(Math.sin(lookX),Math.cos(lookX));
- if(!finger&&!room&&!flight&&Math.abs(car.v)>60&&(lookIdle+=.016)>1.5){lookX*=.93;lookY*=.93}
+ if(!finger&&!room&&!flight&&!ride&&Math.abs(car.v)>60&&(lookIdle+=.016)>1.5){lookX*=.93;lookY*=.93}
  if(Math.abs(lookX)<.002&&Math.abs(lookY)<.002)return;
- if(room||(flight?seatView:view&&!boat)){cam.rotateOnWorldAxis(upAxis,-lookX);cam.rotateX(-lookY*.7);return}
+ if(room||(ride?ride.seat:flight?seatView:view&&!boat)){cam.rotateOnWorldAxis(upAxis,-lookX);cam.rotateX(-lookY*.7);return}
  const dx=cam.position.x-car.x,dz=cam.position.z-car.y,co=Math.cos(lookX),si=Math.sin(lookX),base=alt+car.h;
  cam.position.set(car.x+dx*co-dz*si,Math.max(base+8,cam.position.y+lookY*90),car.y+dx*si+dz*co);cam.lookAt(car.x,base+10,car.y)}
 // Victoria Institution and SMK Taman Molek
@@ -624,6 +626,38 @@ function roof(w,d,x,y,z,col){for(const k of[-1,1]){const m=add(box(w,3,d*.62),li
 // trees and grass sway in the wind
 const breeze={value:0};
 scene.traverse(o=>{if(o.isInstancedMesh&&o.geometry.type=="ConeGeometry"){o.material.onBeforeCompile=sh=>{sh.uniforms.breeze=breeze;sh.vertexShader="uniform float breeze;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nfloat ph=instanceMatrix[3][0]*.03+instanceMatrix[3][2]*.04;float lift=max(position.y+7.,0.)/14.;transformed.x+=(sin(breeze*1.7+ph)+.4*sin(breeze*4.3+ph*2.))*3.*lift;transformed.z+=cos(breeze*1.3+ph)*1.6*lift;")};o.material.needsUpdate=true}});
+// TBS, bus stops and bus rides
+const stops=[];let ride=null,here2=null;
+const linked=from=>{const prev=new Map([[from,null]]),queue=[from];for(const n of queue)for(const[a,b]of roads){const m=a===n?b:b===n?a:null;if(m&&!prev.has(m)){prev.set(m,n);queue.push(m)}}return prev};
+{const at=P(101.711,3.078),p=spot(at,0,100)||{x:at.x+200,y:at.y+200};stops.push({...p,city:"Kuala Lumpur",name:"TBS"});
+ add(box(150,44,56),lit("#9cc4d8"),p.x,22,p.y-20);for(let k=-60;k<=60;k+=20)add(box(3,44,1),lit("#eee"),p.x+k,22,p.y+8.5);
+ for(let i=0;i<5;i++){const r=add(box(36,4,76),lit("#f4f4f4"),p.x-70+i*35,50+(i%2)*7,p.y-20);r.rotation.z=(i%2?-.18:.18)}
+ add(box(170,2,56),asphalt,p.x,1.6,p.y+40);for(const k of[-55,0,55]){const bus=makeCar("#1d70b8",5);bus.position.set(p.x+k,0,p.y+42);bus.rotation.y=-Math.PI/2;bus.scale.set(.7,.8,.8);scene.add(bus)}
+ sign("TBS Bus Terminal",p.x,90,p.y-10,"#6a2c8f");solids.push({x:p.x-40,y:p.y-20,r:44,info:"Terminal Bersepadu Selatan"},{x:p.x+40,y:p.y-20,r:44,info:"Terminal Bersepadu Selatan"})}
+for(const n of Object.keys(C)){const k=C[n];if(n=="Kuala Lumpur"||!roads.some(r=>r.includes(k)))continue;const p=spot(k,110,24);if(!p)continue;stops.push({...p,city:n,name:n+" bus stop"});
+ add(box(46,3,20),lit("#c8102e"),p.x,27,p.y);for(const x of[-20,20])add(box(2,26,2),lit("#ddd"),p.x+x,13,p.y-6);add(box(30,3,6),lit("#8a6a45"),p.x,7,p.y-5);sign("Bus stop",p.x,42,p.y,"#c8102e")}
+const coach=new THREE.Group(),busOut=makeCar("#1d70b8",5);me.add(coach,busOut);coach.visible=busOut.visible=false;
+const bx=(w,h,d,col,x,y,z)=>add(box(w,h,d),glow(col),x,y,z,coach);
+bx(96,1,32,"#3b3f4a",0,8,0);bx(96,1,32,"#e8eaee",0,35,0);
+for(const z of[-16,16]){bx(96,9,1,"#1d70b8",0,12.5,z);bx(96,4,1,"#d5d9e0",0,33,z);for(let x=-44;x<=44;x+=22)bx(4,15,1.2,"#d5d9e0",x,24,z)}
+bx(1,27,32,"#d5d9e0",-48,21.5,0);bx(1,9,32,"#2b2f38",48,12.5,0);bx(1,5,32,"#d5d9e0",48,33,0);for(const z of[-16,0,16])bx(1.2,18,1.5,"#2b2f38",48,23,z);
+for(const x of[-32,-10,26])for(const z of[-12,-5,5,12]){bx(3,13,6,"#7a1f3d",x,15,z);bx(3,4,4,"#f4c430",x,23.5,z);bx(8,3,6,"#7a1f3d",x+4,11,z)}
+bx(5,12,7,"#223",39,15,8);bx(5,5,5,"#c68642",39,24,8);bx(3,6,9,"#111",45,17,8);
+// the plane cabin gets end walls and windows on the far side, so there is something to see all round
+for(const x of[-55,55])cab(1,28,30,"#d5d9e0",x,14,0);cab(1,20,9,"#8a93a0",54,10,0);for(let x=-40;x<=40;x+=20)cab(7,9,.6,"#a9d4ff",x,17,-14.3);
+$("bus").onclick=()=>{if(!here2)return;wake();const reach=linked(C[here2.city]);$("ph").innerHTML=`<h3>${here2.name}</h3><p>Ticket RM 10</p>`+Object.values(C).filter(k=>k!==C[here2.city]&&reach.has(k)).map(k=>B("bus:"+k.n,k.n)).join("")+"<br>"+B("close","Cancel");$("ph").hidden=false;paused=true;for(const k in keys)keys[k]=false};
+function takeBus(n){if(!here2)return closePhone();if(money<10){closePhone();return say("A ticket costs RM 10.")}money-=10;track("Bus ticket");const prev=linked(C[here2.city]),path=[];for(let k=C[n];k;k=prev.get(k))path.unshift(k);
+ ride={path,i:1,seat:true,to:n};car.x=path[0].x;car.y=path[0].y;car.a=Math.atan2(path[1].y-car.y,path[1].x-car.x);car.st=car.slip=0;lookX=lookY=0;closePhone();say("Bus to "+n+". Swipe to look around.")}
+function travel(dt){const to=ride.path[ride.i],dx=to.x-car.x,dy=to.y-car.y,d=Math.hypot(dx,dy),step=Math.min(d,420*dt);
+ car.a+=Math.atan2(Math.sin(Math.atan2(dy,dx)-car.a),Math.cos(Math.atan2(dy,dx)-car.a))*Math.min(1,dt*3);car.v=420;if(d>0){car.x+=dx/d*step;car.y+=dy/d*step}car.h=liftAt(car,car.a,99);
+ if(d-step<1&&++ride.i>=ride.path.length){const n=ride.to;ride=null;car.v=0;lookX=lookY=0;say("Arrived in "+n+" by bus. Your car was sent along.");chime()}
+ if((msgT-=dt)<0)$("msg").hidden=true}
+function busLife(){here2=ride||room||flight||boat?null:stops.find(o=>Math.hypot(o.x-car.x,o.y-car.y)<(o.name=="TBS"?190:110))||null;
+ $("bus").hidden=!here2||paused;if(here2)$("bus").textContent="Take a bus from "+(here2.name=="TBS"?"TBS":here2.city);
+ coach.visible=!!ride&&ride.seat;busOut.visible=!!ride&&!ride.seat;if(!ride)return;
+ body.visible=cockpit.visible=false;for(const id of["buy","fly","enter","match","act","boat"])$(id).hidden=true;$("view").textContent=ride.seat?"Outside view":"Window seat";
+ if(ride.seat){const co=Math.cos(car.a),si=Math.sin(car.a),h=car.h,at=(x,z)=>[car.x+co*x-si*z,car.y+si*x+co*z],[px,pz]=at(8,-2),[tx,tz]=at(22,-60);
+  cam.near=1;cam.fov=72;cam.updateProjectionMatrix();cam.position.set(px,24+h,pz);cam.lookAt(tx,19+h,tz);arrow.position.set(0,-500,0)}}
 function world(){
  breeze.value=performance.now()/1000*(rain.visible?2.2:1);
  jukebox();
@@ -690,14 +724,14 @@ function inside(){const fp=view&&!flight&&!boat,kmh=Math.round(Math.abs(car.v)*.
   arrow.position.set(x+co*32,24+car.h,z+si*32);
   dx2.fillStyle="#08131d";dx2.fillRect(0,0,128,64);dx2.fillStyle=kmh>limit+5?"#ff5a5a":"#7ef0c0";dx2.font="700 38px sans-serif";dx2.textAlign="center";dx2.fillText(kmh,64,40);dx2.font="14px sans-serif";dx2.fillText("km/h, limit "+limit,64,58);dialTex.needsUpdate=true}
  cam.updateProjectionMatrix()}
-$("view").onclick=()=>{if(flight){seatView=!seatView;return}view=!view;$("view").textContent=view?"Chase view":"Inside view"};
+$("view").onclick=()=>{if(ride){ride.seat=!ride.seat;lookX=lookY=0;return}if(flight){seatView=!seatView;return}view=!view;$("view").textContent=view?"Chase view":"Inside view"};
 addEventListener("keydown",e=>{if(e.key.toLowerCase()=="v"&&!e.repeat)$("view").onclick()});
 function limitSign(n){const cv=document.createElement("canvas");cv.width=cv.height=128;const x=cv.getContext("2d");x.fillStyle="#fff";x.beginPath();x.arc(64,64,54,0,7);x.fill();x.strokeStyle="#d0121f";x.lineWidth=14;x.stroke();x.fillStyle="#111";x.font="700 50px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,64,68);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv)})}
 const s60=limitSign(60),s90=limitSign(90),s110=limitSign(110);
 roads.forEach(([a,b],i)=>{for(const[from,to]of[[a,b],[b,a]]){const len=Math.hypot(to.x-from.x,to.y-from.y),ux=(to.x-from.x)/len,uy=(to.y-from.y)/len;if(len<1100)continue;
  for(const[d,mat,side]of[[520,i<7?s110:s90,1],[500,s60,-1]]){const x=from.x+ux*d+uy*(i<7?72:52)*side,z=from.y+uy*d-ux*(i<7?72:52)*side;add(cyl(1,1,30,6),white,x,15,z);const sp=new THREE.Sprite(mat);sp.scale.set(24,24,1);sp.position.set(x,38,z);scene.add(sp)}}});
 traffic.forEach((t,i)=>{t.m=makeCar(t.col,i);scene.add(t.m)});
-function swap(){if(flight||boat)return;mine=(mine+1)%kinds.length;me.remove(body);body=makeCar("#ff6a00",mine);me.add(body);say("Now driving: "+kinds[mine][0])}
+function swap(){if(flight||boat||ride)return;mine=(mine+1)%kinds.length;me.remove(body);body=makeCar("#ff6a00",mine);me.add(body);say("Now driving: "+kinds[mine][0])}
 $("swap").onclick=swap;addEventListener("keydown",e=>{if(e.key.toLowerCase()=="c"&&!e.repeat)swap()});
 const walkers=[],paving=lit("#c9b8a6"),stripe=lit("#fff");
 function person(data){const m=new THREE.Group(),legs=[];scene.add(m);const shirt=["#e63946","#2a9d8f","#f4a261","#6a4c93","#1d70b8","#fff"][walkers.length%6],skin=["#c68642","#e0ac69","#8d5524"][walkers.length%3];
@@ -742,7 +776,7 @@ function draw(){
  signs.forEach(s=>s.material.map=s.userData.k===goal?s.userData.on:s.userData.off);
  picks.forEach(m=>{const u=m.userData;u.hop=Math.max(0,u.hop-.025);m.scale.y=1+Math.sin(u.hop*Math.PI*3)*u.hop*.25});
  inside();flash(body,sounding);traffic.forEach(t=>flash(t.m,false));
- world();heavens();homeLife();lookAround();
+ world();heavens();homeLife();busLife();lookAround();
  ren.render(scene,cam);
  mm.setTransform(1,0,0,1,0,0);mm.clearRect(0,0,220,260);if(flight)mm.scale(.005,.005);else if(east(car)){mm.scale(.0102,.0102);mm.translate(-21560,0)}else{mm.scale(.0219,.0195);mm.translate(169,0)};
  mm.fillStyle=green;mm.fill(land);mm.strokeStyle="#fff";mm.lineWidth=68;mm.stroke(land);roads.forEach(r=>line(mm,r,85,"#333"));
