@@ -154,7 +154,7 @@ function limits(dt,road){const town=Object.values(C).some(k=>Math.hypot(k.x-car.
 let goal,trips=0,msgT=7;
 function newGoal(){const l=Object.values(C).filter(k=>k!==goal&&east(k)==east(car)&&Math.hypot(k.x-car.x,k.y-car.y)>300);goal=l[Math.random()*l.length|0]||C["Kuala Lumpur"]}
 newGoal();
-const traffic=Array.from({length:130},(_,i)=>({r:roads[i%roads.length],t:Math.random(),d:i%2?1:-1,col:["#fff","#d33","#247","#222","#eb3"][i%5]}));
+const traffic=Array.from({length:50},(_,i)=>({r:roads[i%roads.length],t:Math.random(),d:i%2?1:-1,col:["#fff","#d33","#247","#222","#eb3"][i%5]}));
 const trees=Array.from({length:1600},()=>({x:1e7,y:1e7}));
 const keys={},map={ArrowUp:"u",w:"u",ArrowDown:"d",s:"d",ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r"," ":"h"};
 for(const ev of["keydown","keyup"])addEventListener(ev,e=>{const k=map[e.key.length>1?e.key:e.key.toLowerCase()];if(k){keys[k]=ev=="keydown";e.preventDefault()}});
@@ -200,6 +200,8 @@ function update(dt){
  const wall=solids.find(o=>gap(n,o)<o.r*.7&&gap(n,o)<gap(car,o));
  if(car.h>8&&!liftAt(n,car.a,car.h)){car.v*=.8;car.slip=0;n.x=car.x;n.y=car.y}
  if(riverDist(n)<36&&riverDist(n)<riverDist(car)&&!roads.some(r=>segDist(n,r)<114)){car.v*=-.3;car.slip=0;n.x=car.x;n.y=car.y;say("Splash! Cross the river at a bridge.")}
+ const hit=!room&&car.h<20&&walls.some(b=>{const at=o=>({x:Math.max(b.x-b.hw,Math.min(b.x+b.hw,o.x)),y:Math.max(b.y-b.hd,Math.min(b.y+b.hd,o.y))});return Math.abs(b.x-n.x)<b.hw+60&&Math.abs(b.y-n.y)<b.hd+60&&gap(n,at(n))<1&&gap(car,at(car))>=1});
+ if(hit){impact();car.v*=-.3;car.slip=0;n.x=car.x;n.y=car.y}
  if(wall){impact();car.v*=-.3;car.slip=0;say(wall.info);crash()}else if(g.isPointInPath(land,n.x,n.y)||roads.some(r=>segDist(n,r)<114)){car.x=n.x;car.y=n.y}else{car.v*=-.3;car.slip=0;say("That's the sea. Turn back!")}
  drive(dt);
  if(Math.hypot(goal.x-car.x,goal.y-car.y)<80){trips++;money+=500;save();chime();say("Arrived in "+goal.n+". "+goal.f+".");newGoal()}
@@ -246,14 +248,17 @@ function roadTile(){if(roadTile.c)return roadTile.c;const cv=document.createElem
 function laneMat(){if(laneSkin)return laneSkin;const cv=document.createElement("canvas");cv.width=256;cv.height=512;const x=cv.getContext("2d");for(let i=0;i<256;i+=128)for(let j=0;j<512;j+=128)x.drawImage(roadTile(),i,j);
  const line=(off,col,dash)=>{x.fillStyle=col;const y=256+off*512/216-2;if(dash)x.fillRect(0,y,128,4);else x.fillRect(0,y,256,4)};for(const k of[-1,1]){line(k*3,"#d3be03");for(const o of[29,55,81])line(k*o,"#e3e3e3",true);line(k*106,"#e3e3e3")}
  const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;return laneSkin=new THREE.MeshLambertMaterial({map:t})}
-function spot(k,from,r){spot.grid||(spot.grid=[...Array(729).keys()].map(n=>[(n%27-13)*100+50,((n/27|0)-13)*100+50]).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)));
- for(const[i,j]of spot.grid){const p={x:k.x+i,y:k.y+j},d=Math.hypot(i,j);if(d>=from&&d<=1300&&g.isPointInPath(land,p.x,p.y)&&roads.every(o=>segDist(p,o)>r+122)&&riverDist(p)>r+40&&solids.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>o.r+r+8))return p}}
+function spot(k,from,r){spot.grid||(spot.grid=[...Array(441).keys()].map(n=>[(n%21-10)*130+65,((n/21|0)-10)*130+65]).sort((a,b)=>Math.max(Math.abs(a[0]),Math.abs(a[1]))-Math.max(Math.abs(b[0]),Math.abs(b[1]))||a[1]-b[1]||a[0]-b[0]));
+ // zones: airport far out, schools north-west, houses south-west, shops and stalls south-east, landmarks north-east
+ const zone=r==130?(i,j)=>Math.hypot(i,j)>=780:r==55&&from<=110?(i,j)=>i<0&&j<0:r==28?(i,j)=>i<0&&j>0:r==24||r==26?(i,j)=>i>0&&j>0:(i,j)=>i>0&&j<0;
+ for(const strict of[true,false])for(const[i,j]of spot.grid){if(strict&&!zone(i,j))continue;const p={x:k.x+i,y:k.y+j},d=Math.hypot(i,j);if(d>=from&&d<=1300&&g.isPointInPath(land,p.x,p.y)&&roads.every(o=>segDist(p,o)>r+122)&&riverDist(p)>r+40&&solids.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>o.r+r+8))return p}}
 // brutalist building set
 const BR=BRDATA.map(d=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,geo=new THREE.BufferGeometry();
  geo.setAttribute("position",new THREE.BufferAttribute(new Int16Array(u(d.p)),3));geo.setAttribute("color",new THREE.BufferAttribute(new Uint8Array(u(d.c)),3,true));geo.setIndex(new THREE.BufferAttribute(new Uint16Array(u(d.i)),1));
  const flatGeo=geo.toNonIndexed(),f=new THREE.BufferAttribute(new Float32Array(flatGeo.attributes.position.array),3);flatGeo.setAttribute("position",f);flatGeo.computeVertexNormals();return{geo:flatGeo,size:d.size}}),brMat=new THREE.MeshLambertMaterial({vertexColors:true,emissive:"#161616"});
 let brNext=0;
-function brut(parent,x,z,w,d,h,id){const b=BR[id===undefined?[0,2,3,4,7][brNext++%5]:id],m=new THREE.Mesh(b.geo,brMat),sx=w/b.size[0],sz=d/b.size[2];
+const walls=[];
+function brut(parent,x,z,w,d,h,id){walls.push({x:(parent===scene?0:parent.position.x)+x,y:(parent===scene?0:parent.position.z)+z,hw:w/2,hd:d/2});const b=BR[id===undefined?[0,2,3,4,7][brNext++%5]:id],m=new THREE.Mesh(b.geo,brMat),sx=w/b.size[0],sz=d/b.size[2];
  m.scale.set(sx,h?h/b.size[1]:Math.sqrt(sx*sz),sz);m.position.set(x,0,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 function brZone(x,z,w,d,h,id){for(const o of[...scene.children])if(o.isMesh&&!o.isInstancedMesh&&o.position.y>2&&Math.abs(o.position.x-x)<=w/2&&Math.abs(o.position.z-z)<=d/2)scene.remove(o);brut(scene,x,z,w*.9,d*.9,h,id)}
 function building(city,r,info,make){const p=spot(C[city],110,r);if(!p)return;const m=new THREE.Group();m.position.set(p.x,0,p.y);scene.add(m);add(box(86,1,86),lit('#c9c2b4'),p.x,.6,p.y);const tall={"Petronas":[1,240],"Komtar":[4,170],"Alor Setar":[2,180]},t=Object.keys(tall).find(k=>info.startsWith(k));
@@ -271,7 +276,7 @@ let seed=0;for(const k of Object.values(C))for(let i=0;i<5;i++){const col=["#e8b
 const airports=[],planeM=lit("#f4f4f4"),red=lit("#c8102e");
 function jet(){const m=new THREE.Group();add(box(90,14,14),planeM,0,0,0,m);add(cone(7,18).rotateZ(-Math.PI/2),red,54,0,0,m);add(box(20,2,110),planeM,0,-2,0,m);add(box(10,2,40),planeM,-40,2,0,m);add(box(14,22,2),red,-40,14,0,m);return m}
 for(const n of["Kuala Lumpur","Penang","Johor Bahru","Kota Bharu","Kuching","Sibu","Miri","Kota Kinabalu","Sandakan","Tawau","Bangkok","Phuket","Singapore","Bandar Seri Begawan","Medan","Jakarta","Denpasar","Fredome City"]){const p=spot(C[n],220,130)||{x:C[n].x,y:C[n].y+200};
- airports.push({n,...p});solids.push({x:p.x,y:p.y-55,r:30,info:n+" airport terminal"});
+ airports.push({n,...p});for(const x of[-105,-35,35,105])solids.push({x:p.x+x,y:p.y,r:34,info:n+" airport runway"});solids.push({x:p.x,y:p.y-55,r:30,info:n+" airport terminal"});
  add(box(260,1,60),asphalt,p.x,1.8,p.y);for(let x=-110;x<=110;x+=40)add(box(20,.5,4),white,p.x+x,2.8,p.y);
  add(box(90,26,30),lit("#dfe6ec"),p.x,13,p.y-55);add(cyl(7,9,70),lit("#ddd"),p.x+65,35,p.y-55);add(box(22,14,22),lit("#35506b"),p.x+65,76,p.y-55);
  brZone(p.x,p.y-55,96,36);brZone(p.x+65,p.y-55,30,30,110,1);
@@ -298,7 +303,7 @@ for(const k of Object.values(C)){const before=solids.length;
  const r=new THREE.Group();r.position.set(p.x+14,0,p.y+34);scene.add(r);add(box(6,14,8),lit("#2a9d8f"),0,11,0,r);add(new THREE.SphereGeometry(4,8,6),lit("#c68642"),0,22,0,r);for(const z of[-2,2])add(box(3,5,3),lit("#223"),0,2.5,z,r)}
 const tufts=new THREE.InstancedMesh(new THREE.ConeGeometry(3,9,4).translate(0,4,0),lit("#4f9a3a"),900),spots=Array.from({length:900},()=>({x:Math.random()*700,z:Math.random()*700,px:1e9,pz:0})),dummy=new THREE.Object3D();
 tufts.frustumCulled=false;scene.add(tufts);
-function grass(){let changed=false;spots.forEach((t,i)=>{const x=t.x+Math.round((car.x-t.x)/700)*700,z=t.z+Math.round((car.y-t.z)/700)*700;if(x===t.px&&z===t.pz)return;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(o=>segDist(p,o)>118)&&offLots(p,185)&&!stateAt(p);dummy.position.set(x,0,z);dummy.scale.setScalar(ok?1:0);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);changed=true});if(changed)tufts.instanceMatrix.needsUpdate=true}
+function grass(){let changed=false;spots.forEach((t,i)=>{const x=t.x+Math.round((car.x-t.x)/700)*700,z=t.z+Math.round((car.y-t.z)/700)*700;if(x===t.px&&z===t.pz)return;t.px=x;t.pz=z;const p={x,y:z},ok=g.isPointInPath(land,x,z)&&roads.every(o=>segDist(p,o)>118)&&offLots(p,185)&&!stateAt(p)&&!(window.onStreet&&window.onStreet(x,z));dummy.position.set(x,0,z);dummy.scale.setScalar(ok?1:0);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);changed=true});if(changed)tufts.instanceMatrix.needsUpdate=true}
 const drops=new Float32Array(3600).map((v,i)=>i%3==1?Math.random()*200:Math.random()*500-250),rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute("position",new THREE.BufferAttribute(drops,3));
 const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:"#cfe4ff",size:2.5}));rain.frustumCulled=false;scene.add(rain);
 const skies={Sunset:["#1d2158","#ffc27a",2600,.7,1],Sunny:["#3f8fe0","#cdeeff",3300,.85,.9],Rain:["#3d4652","#8d99a6",1300,.65,.25],Night:["#02030c","#1b2347",1600,.3,.15]};
@@ -554,13 +559,13 @@ const mts=[],lights=[],flyovers=[],ports=[],glow=c9=>new THREE.MeshBasicMaterial
 const strip=(a,b,from,to,w,off,mat,y)=>{const len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,mid=(from+to)/2,m=add(box(to-from,1,w),mat,a.x+ux*mid-uy*off,y,a.y+uy*mid+ux*off);m.rotation.y=-Math.atan2(uy,ux);return m};
 // highway and toll plazas
 const median=lit("#3f8f3a"),tolls=[];
-roads.slice(0,7).forEach(([a,b],i)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<800)return;strip(a,b,320,len-320,5,0,median,3);if(i==2||i==3){const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,x=a.x+ux*len/2,y=a.y+uy*len/2;tolls.push({x,y,ux,uy,side:0});for(const o of[-118,118])add(box(10,46,10),lit("#d9d9d9"),x-uy*o,23,y+ux*o);const roof=add(box(30,8,250),lit("#00684a"),x,50,y);roof.rotation.y=-Math.atan2(uy,ux);const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:label("Toll RM 2","#00684a","#fff")}));sg.scale.set(90,17,1);sg.position.set(x,66,y);scene.add(sg)}});
+roads.slice(0,7).forEach(([a,b],i)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<800)return;strip(a,b,320,len-320,5,0,median,3);if(i==2||i==3){const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,x=a.x+ux*len/2,y=a.y+uy*len/2;tolls.push({x,y,ux,uy,side:0});for(const o of[-118,118])add(box(10,76,10),lit("#d9d9d9"),x-uy*o,38,y+ux*o);const roof=add(box(30,8,250),lit("#00684a"),x,80,y);roof.rotation.y=-Math.atan2(uy,ux);const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:label("Toll RM 2","#00684a","#fff")}));sg.scale.set(90,17,1);sg.position.set(x,96,y);scene.add(sg)}});
 // flyovers
 roads.forEach(([a,b],i)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);if(i<7||len<2000||flyovers.length>=4)return;const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,x=a.x+ux*len/2,y=a.y+uy*len/2,an=Math.atan2(uy,ux);flyovers.push({x,y,ux,uy,an});
- for(const[c10,w,h,sl]of[[-250,303,20,1],[0,200,40,0],[250,303,20,-1]])for(const[o,wd,up,mat]of[[0,224,1.5,asphalt],[-112,3,8,white],[112,3,8,white],[0,4,2.3,yellow]]){const m=add(box(w,2,wd),mat,x+ux*c10-uy*o,h+up,y+uy*c10+ux*o);if(mat===white)m.scale.y=4;m.rotation.y=-an;m.rotation.z=sl*Math.atan(40/300)}
- for(const d of[-200,-90,90,200])for(const o of[-100,100]){const h=Math.abs(d)<100?40:40*(400-Math.abs(d))/300;add(box(9,h,9),lit("#aaa"),x+ux*d-uy*o,h/2,y+uy*d+ux*o)}
+ for(const[c10,w,h,sl]of[[-250,308,35,1],[0,200,70,0],[250,308,35,-1]])for(const[o,wd,up,mat]of[[0,224,1.5,asphalt],[-112,3,8,white],[112,3,8,white],[0,4,2.3,yellow]]){const m=add(box(w,2,wd),mat,x+ux*c10-uy*o,h+up,y+uy*c10+ux*o);if(mat===white)m.scale.y=4;m.rotation.y=-an;m.rotation.z=sl*Math.atan(70/300)}
+ for(const d of[-200,-90,90,200])for(const o of[-100,100]){const h=Math.abs(d)<100?70:70*(400-Math.abs(d))/300;add(box(9,h,9),lit("#aaa"),x+ux*d-uy*o,h/2,y+uy*d+ux*o)}
  add(box(600,1,60),asphalt,x,3,y).rotation.y=-an-Math.PI/2});
-function liftAt(o,head,was){for(const f3 of flyovers){const dx=o.x-f3.x,dy=o.y-f3.y,d=Math.abs(dx*f3.ux+dy*f3.uy),l=Math.abs(dy*f3.ux-dx*f3.uy);if(l<112&&d<400&&(was>2||(d>330&&Math.abs(Math.cos(head-f3.an))>.7)))return d<100?40:40*(400-d)/300}return groundAt(o)}
+function liftAt(o,head,was){for(const f3 of flyovers){const dx=o.x-f3.x,dy=o.y-f3.y,d=Math.abs(dx*f3.ux+dy*f3.uy),l=Math.abs(dy*f3.ux-dx*f3.uy);if(l<112&&d<400&&(was>2||(d>330&&Math.abs(Math.cos(head-f3.an))>.7)))return d<100?70:70*(400-d)/300}return groundAt(o)}
 function groundAt(o){let h=0;for(const m of mts){const d=Math.hypot(o.x-m.x,o.y-m.y);if(d<m.R)h=Math.max(h,m.H*Math.min(1,(m.R-d)/(m.R-m.rt)))}return h}
 // traffic lights
 for(const[a,b]of roads)for(const[from,to]of[[a,b],[b,a]]){const len=Math.hypot(to.x-from.x,to.y-from.y),dx=(to.x-from.x)/len,dy=(to.y-from.y)/len,x=from.x+dx*175,y=from.y+dy*175,px=x-dy*118,py=y+dx*118;
@@ -740,15 +745,58 @@ function lookAround(){lookX=Math.atan2(Math.sin(lookX),Math.cos(lookX));
 // Victoria Institution and SMK Taman Molek
 const palm=(x,z,flame)=>{if(!flame){add(bamStems,bamStemMat,x,0,z);add(bamLeaves,bamLeafMat,x,0,z);return}add(cyl(1.5,2.5,34,6),lit("#8a6a45"),x,17,z);add(new THREE.SphereGeometry(flame?13:10,7,5),lit(flame?"#f4a81d":"#3c8d3c"),x,38,z).scale.y=.6};
 function roof(w,d,x,y,z,col){for(const k of[-1,1]){const m=add(box(w,3,d*.62),lit(col),x,y+d*.13,z+k*d*.25);m.rotation.x=k*.5}}
-{const p=spot(C["Kuala Lumpur"],160,120)||{x:C["Kuala Lumpur"].x+250,y:C["Kuala Lumpur"].y+250},w="#f7f3e8",x=p.x,z=p.y-40;
- for(const k of[-1,1]){add(box(92,34,30),lit(w),x+k*66,17,z);roof(96,36,x+k*66,34,z,"#a8432f");for(let i=-36;i<=36;i+=18)for(const h of[8,25]){add(box(11,10,1),glow("#35404f"),x+k*66+i,h,z+15.5);add(new THREE.CircleGeometry(5.5,12),glow("#35404f"),x+k*66+i,h+5,z+15.7)}
-  add(box(34,18,28),lit(w),x+k*92,9,z+120);roof(40,34,x+k*92,18,z+120,"#a8432f");for(let i=-12;i<=12;i+=12)add(box(2,18,2),lit(w),x+k*92+i,9,z+136);solids.push({x:x+k*70,y:z,r:44,info:"Victoria Institution"})}
- add(box(36,82,36),lit(w),x,41,z);add(box(42,4,42),lit("#d9d2c0"),x,62,z);add(cone(30,28,4).rotateY(Math.PI/4),lit("#a8432f"),x,96,z);add(cyl(1,1,16,6),lit("#444"),x,117,z);
- for(const[dx,dz,ry]of[[0,18.6,0],[0,-18.6,Math.PI],[18.6,0,Math.PI/2],[-18.6,0,-Math.PI/2]]){const face=add(new THREE.CircleGeometry(9,20),glow("#fff"),x+dx,72,z+dz);face.rotation.y=ry;add(box(1,7,.6),glow("#111"),0,3,.4,face);add(box(5,1,.6),glow("#111"),2,0,.4,face)}
- add(box(14,22,1),glow("#4a3020"),x,11,z+18.5);add(box(150,1,100),lit("#4f9a3a"),x,1.4,z+75);
- for(let i=-110;i<=110;i+=44){palm(x+i,z+142,false);if(Math.abs(i)>60)palm(x+i*1.1,z+55,true)}
- brZone(x,z,240,80);
- sign("Victoria Institution",x,140,z,"#7a1f1f");solids.push({x,y:z,r:30,info:"Victoria Institution"});doors.push({x,y:z+50,type:"School",name:"Victoria Institution"})}
+{const p=spot(C["Kuala Lumpur"],160,120)||{x:C["Kuala Lumpur"].x+250,y:C["Kuala Lumpur"].y+250},x=p.x,z=p.y-40;
+ const G=new THREE.Group();G.position.set(x,0,z);scene.add(G);
+ const W="#f6f2e8",CR="#eadfbd",wm=lit(W),cm=lit(CR);
+ const put=(geo,m,px,py,pz)=>add(geo,m,px,py,pz,G),bx=(w,h,d,m,px,py,pz)=>put(box(w,h,d),m,px,py,pz);
+ const cv=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"));return new THREE.CanvasTexture(c)};
+ // painted front of one section, 8 pixels to a unit, 48 units high
+ const face=(w,kind)=>new THREE.MeshLambertMaterial({map:cv(w*8,384,g=>{
+  const R=(c,a,b,u,v)=>{g.fillStyle=c;g.fillRect(a,b,u,v)};
+  const win=(a,b,u,v)=>{R(W,a-5,b-5,u+10,v+10);R("#56616b",a,b,u,v);for(let i=1;i<3;i++)R(W,a+u*i/3-1,b,2,v);for(let j=1;j<4;j++)R(W,a,b+v*j/4-1,u,2)};
+  const rail=(a,b,u)=>{R(W,a,b,u,6);R(W,a,b+28,u,6);for(let i=a+4;i<a+u-4;i+=11)R(W,i,b+6,5,22)};
+  R(CR,0,0,w*8,384);for(let j=204;j<384;j+=16)R("#d9cda9",0,j,w*8,2);
+  if(kind=="end"){const m=w*4;for(const b of[50,242]){win(m-44,b,88,100);win(22,b,38,100);win(w*8-60,b,38,100)}for(const a of[0,72,w*8-86,w*8-14])R(W,a,0,14,384)}
+  else{const n=Math.round(w/14),u=w*8/n;R("#d8cba6",0,20,w*8,156);for(let i=0;i<n;i++){const m=u*(i+.5);
+    win(m-22,58,44,100);
+    g.fillStyle="#b9ab88";g.strokeStyle=W;g.lineWidth=10;g.beginPath();g.moveTo(m-42,384);g.lineTo(m-42,262);g.arc(m,262,42,Math.PI,0);g.lineTo(m+42,384);g.fill();g.stroke();
+    win(m-22,262,44,86);rail(m-42,344,84);rail(u*i,142,u)}}
+  R(W,0,0,w*8,20);for(let i=4;i<w*8;i+=16)R("#cfc7b2",i,20,8,7);R(W,0,180,w*8,18);R("#bdb6a6",0,376,w*8,8)})});
+ const sec=(w,kind,px,front)=>{const f=face(w,kind);put(box(w,48,front+20),[cm,cm,cm,cm,f,f],px,24,(front-20)/2)};
+ const end=face(44,"arc");
+ for(const k of[-1,1]){sec(70,"arc",k*57,20);sec(40,"end",k*112,26);
+  put(new THREE.PlaneGeometry(44,48).rotateY(k*Math.PI/2),end,k*132.1,24,2);
+  for(let i=0;i<=5;i++){const px=k*(22+i*14);put(cyl(1.1,1.3,20,8),wm,px,34,22);bx(3.4,23,3,wm,px,11.5,21)}}
+ // red tiled hip roofs
+ const tile=cv(64,64,g=>{g.fillStyle="#b4553a";g.fillRect(0,0,64,64);for(let i=0;i<64;i+=8){g.fillStyle="#cf7351";g.fillRect(i+1,0,3,64);g.fillStyle="#8e3f2b";g.fillRect(i+6,0,2,64)}g.fillStyle="#8e3f2b";for(let j=0;j<64;j+=16)g.fillRect(0,j,64,2)});
+ tile.wrapS=tile.wrapT=THREE.RepeatWrapping;const rm=new THREE.MeshLambertMaterial({map:tile,side:THREE.DoubleSide});
+ const hip=(w,d,h,px,pz)=>{const a=w/2,b=d/2,r=Math.max(a-b,0),A=[-a,0,b],B=[a,0,b],C2=[a,0,-b],D=[-a,0,-b],E=[-r,h,0],F=[r,h,0],v=[A,B,F,A,F,E,C2,D,E,C2,E,F,B,C2,F,D,A,E],g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(v.flat(),3));g.setAttribute("uv",new THREE.Float32BufferAttribute(v.flatMap((q,i)=>[(i<12?q[0]:q[2])/16,q[1]/10]),2));g.computeVertexNormals();put(g,rm,px,48,pz)};
+ hip(236,48,22,0,0);for(const k of[-1,1])hip(48,56,18,k*112,2);
+ const ped=(w,h,px,pz)=>{const tri=(a,b,m,y,zz)=>{const sh=new THREE.Shape([new THREE.Vector2(-a/2,0),new THREE.Vector2(a/2,0),new THREE.Vector2(0,b)]);put(new THREE.ExtrudeGeometry(sh,{depth:3,bevelEnabled:false}),m,px,y,zz)};
+  tri(w+4,h+2,wm,48,pz-3);tri(w-6,h-3,cm,49.5,pz-2.8);put(new THREE.CircleGeometry(3,16),wm,px,48+h*.4,pz+.4);put(new THREE.CircleGeometry(1.8,16),glow("#6d7278"),px,48+h*.4,pz+.5);bx(w+5,2.5,4,wm,px,48,pz-1)};
+ for(const k of[-1,1]){ped(40,15,k*112,27);for(const i of[-18,-11,11,18])bx(2.6,48,2,wm,k*112+i,24,26.8);
+  for(const i of[40,68]){bx(8,6,8,cm,k*i,60,13);bx(5,3.5,.5,glow("#6d7278"),k*i,60,17.1);put(cone(7,5,4).rotateY(Math.PI/4),rm,k*i,65.5,13)}}
+ // centre porch and doorway
+ bx(44,48,48,cm,0,24,2);ped(40,16,0,29);
+ for(const i of[-20,-14,14,20]){put(cyl(1.5,1.7,23,10),wm,i,11.5,31);put(cyl(1.2,1.4,21,10),wm,i,36,29)}
+ bx(46,3,10,wm,0,24,29);bx(46,1.5,1.5,wm,0,30,33);for(let i=-20;i<=20;i+=4)bx(1,5,1,wm,i,27.5,33);
+ const dark=glow("#4a443c"),arch=(r,h,py,pz)=>{bx(r*2,h,.6,dark,0,py+h/2,pz);put(new THREE.CircleGeometry(r,20,0,Math.PI),dark,0,py+h,pz+.4);put(new THREE.TorusGeometry(r,1,6,20,Math.PI),wm,0,py+h,pz+.6)};
+ arch(8,12,0,26.3);arch(5,9,27,26.3);
+ // clock tower, lantern and dome
+ bx(24,48,24,cm,0,72,0);for(const i of[-11,11])for(const j of[-11,11])bx(3.5,48,3.5,wm,i,72,j);bx(29,3,29,wm,0,96,0);
+ bx(8,11,25,glow("#6d6258"),0,79,0);bx(22,22,22,wm,0,108,0);bx(27,3,27,wm,0,120,0);
+ const dial=new THREE.MeshBasicMaterial({map:cv(128,128,g=>{g.fillStyle=W;g.fillRect(0,0,128,128);g.fillStyle="#fff";g.strokeStyle="#333";g.lineWidth=5;g.beginPath();g.arc(64,64,58,0,7);g.fill();g.stroke();g.lineWidth=4;for(let i=0;i<12;i++){const c=Math.cos(i*Math.PI/6),n=Math.sin(i*Math.PI/6);g.beginPath();g.moveTo(64+c*44,64+n*44);g.lineTo(64+c*54,64+n*54);g.stroke()}g.lineWidth=6;g.beginPath();g.moveTo(36,48);g.lineTo(64,64);g.lineTo(92,42);g.stroke()})});
+ for(let i=0;i<4;i++){const t=i*Math.PI/2;put(new THREE.CircleGeometry(8,24).rotateY(t),dial,Math.sin(t)*11.2,108,Math.cos(t)*11.2)}
+ for(const i of[-11,11])for(const j of[-11,11])put(cone(2,8,8),wm,i,125.5,j);
+ for(let i=0;i<8;i++){const t=i*Math.PI/4;put(cyl(1,1,16,8),wm,Math.sin(t)*9,129.5,Math.cos(t)*9)}
+ put(cyl(12,12,3,16),wm,0,139,0);put(dome(10.5),wm,0,140.5,0).scale.y=1.15;put(cyl(1,1.6,5,8),wm,0,155,0);put(cone(.8,14,6),lit("#777"),0,164,0);
+ add(box(280,1,100),lit("#4f9a3a"),x,1.4,z+75);
+ for(const k of[-1,1])bx(70,4,4,lit("#3f7d35"),k*62,3,33);
+ for(const i of[-84,-42,42,84])palm(x+i,z+44,false);
+ for(const i of[-112,-70,-28,28,70,112])palm(x+i,z+142,false);
+ for(const i of[-110,-70,-30,30,70,110])solids.push({x:x+i,y:z,r:30,info:"Victoria Institution"});
+ sign("Victoria Institution",x,190,z,"#7a1f1f");solids.push({x,y:z,r:30,info:"Victoria Institution"});doors.push({x,y:z+50,type:"School",name:"Victoria Institution"})}
 {const p=spot(molek,140,100)||{x:molek.x+260,y:molek.y},x=p.x,z=p.y;
  for(const[dx,dz,w]of[[0,-60,150],[0,5,120]]){for(let i=0;i<4;i++){add(box(w,11,26),lit("#f3e7c6"),x+dx,6+i*13,z+dz);add(box(w+4,2.5,34),lit("#1f6f8b"),x+dx,12.5+i*13,z+dz);for(let k=-w/2+10;k<w/2;k+=18)add(box(10,7,1),glow("#35506b"),x+dx+k,6+i*13,z+dz+13.5)}
   roof(w+6,36,x+dx,52,z+dz,"#8d2f23");for(let k=-w/2;k<=w/2;k+=w/4)add(box(3,52,3),lit("#e0a020"),x+dx+k,26,z+dz+17)}
@@ -1710,6 +1758,26 @@ let walking=false;
  if(on!==walking){walking=on;$("stick").hidden=!on;$("game").classList.toggle("walking",on);freeStick();for(const k of["u","d","l","r","h"])keys[k]=false}
  requestAnimationFrame(watch)})();
 let last=performance.now();
+// town streets: a square grid in every town, linked to the highway junction and running between the buildings
+const streetSet=[];
+for(const k of Object.values(C)){const N=10,S=130,at=(i,j)=>({x:k.x+i*S,y:k.y+j*S}),key=(i,j)=>i+","+j;
+ const near=solids.filter(o=>Math.abs(o.x-k.x)<1350&&Math.abs(o.y-k.y)<1350);if(!near.length)continue;
+ const free=(a,b)=>near.every(o=>segDist(o,[a,b])>o.r+32)&&[0,.5,1].every(t=>{const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;return g.isPointInPath(land,x,y)&&riverDist({x,y})>20});
+ const prev=new Map([["0,0",null]]),queue=[[0,0]],edges=[];
+ for(const[i,j]of queue)for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=i+di,v=j+dj;if(Math.abs(u)>N||Math.abs(v)>N||!free(at(i,j),at(u,v)))continue;
+  if(di+dj>0)edges.push([[i,j],[u,v]]);if(!prev.has(key(u,v))){prev.set(key(u,v),[i,j]);queue.push([u,v])}}
+ const use=new Map(),mark=(a,b)=>use.set([key(...a),key(...b)].sort().join("|"),[at(...a),at(...b)]);
+ const link=n=>{for(let a=n,b=prev.get(key(...a));b;a=b,b=prev.get(key(...a)))mark(a,b)};
+ for(const[a,b]of edges){if(!prev.has(key(...a)))continue;const m=at((a[0]+b[0])/2,(a[1]+b[1])/2);if(near.some(o=>Math.hypot(o.x-m.x,o.y-m.y)<o.r+95)){mark(a,b);link(a);link(b)}}
+ streetSet.push(...use.values())}
+for(let i=streetSet.length;i--;){const[a,b]=streetSet[i];if(roads.some(r=>segDist({x:(a.x+b.x)/2,y:(a.y+b.y)/2},r)<100))streetSet.splice(i,1)}
+// walls for buildings made from plain blocks, and for Victoria Institution
+for(const o of scene.children){const q=o.isMesh&&!o.isInstancedMesh&&o.geometry.type=="BoxGeometry"&&o.geometry.parameters;if(!q||o.rotation.x||o.rotation.z||q.height<18||q.width<20||q.depth<14||q.width>300||q.depth>300||o.position.y-q.height/2>6||Math.abs(o.rotation.y)>.01||roads.some(r=>segDist({x:o.position.x,y:o.position.z},r)<120))continue;walls.push({x:o.position.x,y:o.position.z,hw:q.width/2,hd:q.depth/2})}
+{const v=doors.find(d=>d.name=="Victoria Institution");if(v)walls.push({x:v.x,y:v.y-45,hw:133,hd:28})}
+{const road=new THREE.InstancedMesh(box(190,1,60),asphalt,streetSet.length),line=new THREE.InstancedMesh(box(80,1,2.4),white,streetSet.length),d=new THREE.Object3D();
+ streetSet.forEach(([a,b],i)=>{d.position.set((a.x+b.x)/2,.9+(a.y==b.y?0:.05),(a.y+b.y)/2);d.rotation.y=a.y==b.y?0:Math.PI/2;d.updateMatrix();road.setMatrixAt(i,d.matrix);d.position.y+=.55;d.updateMatrix();line.setMatrixAt(i,d.matrix)});
+ road.frustumCulled=line.frustumCulled=false;scene.add(road,line)}
+window.onStreet=(x,z)=>streetSet.some(([a,b])=>x>Math.min(a.x,b.x)-34&&x<Math.max(a.x,b.x)+34&&z>Math.min(a.y,b.y)-34&&z<Math.max(a.y,b.y)+34);
 requestAnimationFrame(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();requestAnimationFrame(loop)});
 </script>
 </body>
