@@ -499,11 +499,12 @@ try{const d=JSON.parse(localStorage.getItem("mrtBank"));if(d){savings=d.savings;
 const bankSave=()=>{save();try{localStorage.setItem("mrtBank",JSON.stringify({savings,ledger}))}catch(e){}};
 const B=(act,text)=>`<button data-act="${act}">${text}</button>`;
 function phone(app="home"){if(room&&room.type=="War")return say("There are no mobile phones in 1941.");const back="<br>"+B("home","Apps");let h="";
- if(app=="home")h="<h3>My phone</h3>"+["hs:menu,My house","hs:visit,Visit friends","bank,Bank","gps,GPS","wx,Weather","radio,Radio","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
+ if(app=="home")h="<h3>My phone</h3>"+["hs:menu,My house","hs:visit,Visit friends","bank,Bank","gps,GPS","wx,Weather","radio,Radio","music,Music","msg,Messages","sos,Call 999"].map(a=>B(...a.split(","))).join("")+"<br>"+B("close","Put away");
  if(app=="bank")h=`<h3>Road Trip Bank</h3><p>Wallet ${cash(money)}<br>Savings ${cash(savings)}</p>${B("dep","Save RM 100")}${B("wd","Take RM 100")}<ul>${ledger.map(l=>`<li>${l}</li>`).join("")||"<li>No transactions yet</li>"}</ul>`+back;
  if(app=="gps")h="<h3>Where to?</h3>"+Object.values(C).filter(k=>east(k)==east(car)).map(k=>B("go:"+k.n,k.n)).join("")+(east(car)?"":B("go:Taman Molek","Taman Molek")+B("go:ASEAN hall","ASEAN meeting")+mts.filter(m=>!m.far).map(m=>B("go:"+m.n,m.n)).join(""))+(region(car)==5?B("go:Castle Hill","Castle Hill"):"")+back;
  if(app=="wx")h="<h3>Weather</h3>"+["Auto","Sunset","Sunny","Rain","Night"].map(n=>B("wx:"+n,n)).join("")+back;
  if(app=="radio")h=`<h3>Radio</h3><p>${radio==4?"Playing my songs":radio?"Playing station "+radio:"Off"}</p>`+[1,2,3].map(n=>B("fm:"+n,"Station "+n)).join("")+B("fm:0","Off")+mySongs()+back;
+ if(app=="music")h=`<h3>Music player</h3><p>${songs.length&&radio==4?"Playing: "+esc(songs[track4%songs.length].name):"Pick songs saved on this device"}</p>`+mySongs()+(songs.length?B("fm:0","Stop music"):"")+back;
  if(app=="msg")h=`<h3>Messages</h3><p><b>Boss:</b> Please drive to ${goal.n}. RM 500 on arrival.</p><p><b>Neighbour:</b> ${home?"Your house in "+home+" is safe.":"Houses are RM 1,000. Come see!"}</p><p><b>Workshop:</b> ${damage?"Your car has "+damage+"% damage.":"Your car looks fine."}</p>`+back;
  $("ph").innerHTML=h;$("ph").hidden=false;paused=true;for(const k in keys)keys[k]=false}
 function closePhone(){$("ph").hidden=true;paused=false}
@@ -516,9 +517,9 @@ $("ph").onclick=e=>{const act=e.target.dataset.act;if(!act)return;const[k,v]=act
  if(k=="bus")return takeBus(v);
  if(k=="tr")return train(v);
  if(k=="add"){wake();return $("songs").click()}
- if(k=="play"){wake();stopSong();track4=+v;radio=4;return phone("radio")}
- if(k=="del"){stopSong();songs.splice(+v,1);track4=0;if(!songs.length&&radio==4)radio=0;keepSongs();return phone("radio")}
- if(k=="next"&&e.target.textContent=="Next song"){stopSong();track4=(track4+1)%songs.length;radio=4;return phone("radio")}
+ if(k=="play"){wake();stopSong();track4=+v;radio=4;return phone("music")}
+ if(k=="del"){stopSong();songs.splice(+v,1);track4=0;if(!songs.length&&radio==4)radio=0;keepSongs();return phone("music")}
+ if(k=="next"&&e.target.textContent=="Next song"){stopSong();track4=(track4+1)%songs.length;radio=4;return phone("music")}
  if(k=="ans")return answer(+v);if(k=="next"){qn++;answered=false;return lesson()}
  if(k=="kick")return kick(+v);
  if(k=="dep"&&money>=100){money-=100;savings+=100}if(k=="wd"&&savings>=100){savings-=100;money+=100}
@@ -768,19 +769,19 @@ let songs=[],track4=0,songSrc=null,songGain=null,loading=false,songRun=0;
 const esc=t=>t.replace(/[&<>"']/g,ch=>"&#"+ch.charCodeAt(0)+";");
 function songDb(use){try{const open=indexedDB.open("mrtSongs",1);open.onupgradeneeded=()=>open.result.createObjectStore("s");open.onsuccess=()=>{try{use(open.result.transaction("s","readwrite").objectStore("s"))}catch(e){}}}catch(e){}}
 const keepSongs=()=>songDb(st=>st.put(songs,"list"));
-songDb(st=>{const q=st.get("list");q.onsuccess=()=>{if(q.result&&!songs.length)songs=q.result.slice(0,5)}});
+songDb(st=>{const q=st.get("list");q.onsuccess=()=>{if(q.result&&!songs.length)songs=q.result.slice(0,50)}});
 function stopSong(){songRun++;loading=false;if(songSrc){songSrc.onended=null;songSrc.stop();songSrc=null}}
 async function startSong(){const run=songRun,song=songs[track4%songs.length];loading=true;
  try{const buf=await ac.decodeAudioData(await song.data.arrayBuffer());if(run!=songRun)return;if(!songGain){songGain=ac.createGain();songGain.gain.value=.6;songGain.connect(ac.destination)}
   songSrc=ac.createBufferSource();songSrc.buffer=buf;songSrc.connect(songGain);songSrc.onended=()=>{songSrc=null;track4=(track4+1)%songs.length};songSrc.start();loading=false;say("Now playing: "+song.name)}
  catch(e){if(run!=songRun)return;loading=false;radio=0;say("That song could not be played. Try an MP3 file.")}}
 function jukebox(){if(radio==4&&songs.length){if(ac&&!muted&&!songSrc&&!loading)startSong()}else if(songSrc||loading)stopSong()}
-$("songs").onchange=e=>{const picked=[...e.target.files],room5=5-songs.length;for(const file of picked.slice(0,room5))songs.push({name:file.name.replace(/\.[^.]+$/,"").slice(0,40),data:file});e.target.value="";keepSongs();phone("radio");if(picked.length>room5)say("Only 5 songs fit. Remove one to add more.")};
-function mySongs(){return "<hr><h4>My songs "+songs.length+"/5</h4>"+songs.map((o,i)=>"<div>"+B("play:"+i,(radio==4&&i==track4?"&#9654; ":"")+esc(o.name))+B("del:"+i,"Remove")+"</div>").join("")+(songs.length<5?B("add","Add songs from files"):"")+(songs.length>1?B("next","Next song"):"")}
+$("songs").onchange=e=>{const picked=[...e.target.files],room5=50-songs.length;for(const file of picked.slice(0,room5))songs.push({name:file.name.replace(/\.[^.]+$/,"").slice(0,40),data:file});e.target.value="";keepSongs();phone("music");if(picked.length>room5)say("Only 50 songs fit. Remove one to add more.")};
+function mySongs(){return "<hr><h4>My songs "+songs.length+"/50</h4>"+songs.map((o,i)=>"<div>"+B("play:"+i,(radio==4&&i==track4?"&#9654; ":"")+esc(o.name))+B("del:"+i,"Remove")+"</div>").join("")+(songs.length<50?B("add","Add songs from files"):"")+(songs.length>1?B("next","Next song"):"")}
 // one button for all controls, and swipe to look around
 $("more").onclick=()=>$("game").classList.toggle("open");
 $("extra").addEventListener("click",e=>{if(e.target.tagName=="BUTTON")$("game").classList.remove("open")});
-$("addsong").onclick=()=>{wake();if(songs.length>=5){phone("radio");say("You have 5 songs. Remove one first.")}else $("songs").click()};
+$("addsong").onclick=()=>{wake();if(songs.length>=50){phone("radio");say("You have 50 songs. Remove one first.")}else $("songs").click()};
 let lookX=0,lookY=0,finger=null,lookIdle=0;
 c.addEventListener("pointerdown",e=>{$("game").classList.remove("open");if(finger)return;finger={id:e.pointerId,x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)});
 c.addEventListener("pointermove",e=>{if(!finger||e.pointerId!=finger.id)return;let dx=e.clientX-finger.x,dy=e.clientY-finger.y;finger.x=e.clientX;finger.y=e.clientY;if($("game").classList.contains("turned"))[dx,dy]=[dy,-dx];
@@ -1847,7 +1848,7 @@ for(const o of scene.children){const q=o.isMesh&&!o.isInstancedMesh&&o.geometry.
  road.frustumCulled=line.frustumCulled=false;scene.add(road,line)}
 window.onStreet=(x,z)=>streetSet.some(([a,b])=>x>Math.min(a.x,b.x)-34&&x<Math.max(a.x,b.x)+34&&z>Math.min(a.y,b.y)-34&&z<Math.max(a.y,b.y)+34);
 
-if(FX){
+if(FX)try{
 /* volumetric light: soft additive cones */
 const beamMat=(color,flip)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{col:{value:new THREE.Color(color)},k:{value:0},flip:{value:flip}},
 vertexShader:`uniform float flip;varying float vH,vF,vD;void main(){vec4 p=vec4(position,1.0);vec3 n=normal;
@@ -1903,7 +1904,7 @@ for(const m of scene.children)if(m.isMesh&&!m.isInstancedMesh){box3.setFromObjec
 const set=()=>{const k=!hq?0:sky1=="Night"?1:sky1=="Sunset"?.45:sky1=="Rain"?.35:0;lampBeam.uniforms.k.value=.55*k;upBeam.uniforms.k.value=.4*k;beams.visible=k>0};set();setInterval(set,500)}
 /* instance all still scenery, grouped by shape, colour and map area */
 {const groups=new Map(),unit=box(1,1,1),o=new THREE.Object3D();
-for(const m of[...scene.children]){const t=m.material,geo=m.geometry;if(!m.userData.still||!m.visible||m.children.length||!t||t.map||t.transparent||Array.isArray(t))continue;
+for(const m of[...scene.children]){const t=m.material,geo=m.geometry;if(!m.userData.still||!m.visible||m.children.length||!t||!t.color||t.map||t.transparent||Array.isArray(t))continue;
  const q=geo.parameters||{},isBox=geo.type=="BoxGeometry";if(isBox&&q.width>=20&&q.height>=12)continue;
  geo.computeBoundingBox();const size=geo.boundingBox.getSize(new THREE.Vector3()),mid=geo.boundingBox.getCenter(new THREE.Vector3()),v=geo.attributes.position;
  m.updateMatrix();const mat4=m.matrix.clone();
@@ -1914,7 +1915,7 @@ for(const m of[...scene.children]){const t=m.material,geo=m.geometry;if(!m.userD
 for(const{geo,mat,list}of groups.values()){if(list.length<3)continue;const g2=geo.clone(),n=new THREE.InstancedMesh(g2,mat,list.length),bounds=new THREE.Box3();
  list.forEach(({m,mat4},i)=>{n.setMatrixAt(i,mat4);bounds.expandByObject(m);scene.remove(m)});
  g2.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());n.castShadow=list[0].m.castShadow;n.receiveShadow=list[0].m.receiveShadow;scene.add(n)}}
-}
+}catch(e){console.error(e);rtBootError("Extra effects failed ("+e.message+"). Turn them off in Options.");setTimeout(()=>$("rtBootError")&&$("rtBootError").remove(),8000)}
 $("fxb").textContent="Extra effects: "+(FX?"on":"off");$("fxb").onclick=()=>{try{localStorage.setItem("rt_fx",FX?"0":"1")}catch(e){}location.reload()};
 /* main menu */
 {const show=on=>{$("main").hidden=!on;if(on)$("menu").hidden=true};
